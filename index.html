@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="CyberLearn KZ — три урока и три практических задания по кибербезопасности на русском, казахском и английском языках.">
+  <meta name="description" content="CyberLearn KZ — шесть уроков и шесть практических заданий по кибербезопасности на русском, казахском и английском языках.">
   <title>CyberLearn KZ</title>
   <link rel="icon" href="radar.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
   <header>
@@ -28,10 +28,14 @@
     <section>
       <img src="radar.svg" alt="">
       <div id="intro">
-        <small>CYBERLEARN / 01</small>
+        <small id="outline"></small>
         <h1></h1>
         <p></p>
-        <button class="primary"></button>
+        <div class="actions">
+          <button class="primary" id="start"></button>
+          <button id="share"></button>
+        </div>
+        <output id="share-status" aria-live="polite"></output>
       </div>
     </section>
     <nav>
@@ -42,13 +46,32 @@
       </div>
     </nav>
     <div id="cards"></div>
-    <footer></footer>
+    <footer>
+      <span id="storage"></span>
+      <button class="text-action" id="comment"></button>
+      <a href="https://github.com/rahatzanabek/CyberLearn-KZ" rel="noopener noreferrer" target="_blank" id="source"></a>
+    </footer>
   </main>
   <dialog aria-labelledby="task-title">
     <button id="close" aria-label="Close / Закрыть / Жабу">×</button>
     <article></article>
+    <div class="tools">
+      <button class="text-action" id="feedback-toggle" aria-controls="feedback" aria-expanded="false"></button>
+      <button class="text-action" id="share-task"></button>
+    </div>
+    <output id="link-status" aria-live="polite"></output>
+    <div id="feedback" hidden>
+      <label for="comment-text"></label>
+      <textarea rows="3" id="comment-text" maxlength="220" autocomplete="off"></textarea>
+      <p id="privacy"></p>
+      <div class="actions">
+        <button id="copy-feedback"></button>
+        <button id="draft"></button>
+      </div>
+      <output id="response" aria-live="polite"></output>
+    </div>
   </dialog>
-  <script src="content.js"></script>
-  <script src="app.js"></script>
+  <script src="content.js?v=12"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>

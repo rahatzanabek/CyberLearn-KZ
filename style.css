@@ -302,3 +302,80 @@ article button.incorrect {
     letter-spacing: -1px;
   }
 }
+
+/* Sharing and feedback are separate from the exercise form. */
+[hidden], output:empty { display: none !important; }
+#outline { text-transform: uppercase; }
+.actions, .tools, footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+#intro .actions { margin-top: 24px; }
+#intro .actions button {
+  margin: 0;
+  min-height: 48px;
+  padding: 12px 20px;
+}
+#share { background: #10232c; border-color: #3b615b; }
+#share:hover, #copy-feedback:hover, #draft:hover { border-color: #61efbd; }
+#storage { margin-right: auto; }
+.text-action, footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 2px 0;
+  border: none;
+  border-radius: 3px;
+  background: none;
+  text-decoration: none;
+  color: #88e6c6;
+  font-size: 14px;
+  font-weight: 600;
+}
+.text-action:hover, footer a:hover { text-decoration: underline; }
+.tools {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid #304050;
+  justify-content: space-between;
+}
+#feedback-toggle[aria-expanded="true"] { text-decoration: underline; }
+#share-status, #link-status, #response { color: #a2f2d1; font-size: 14px; }
+#feedback { margin-top: 12px; }
+#feedback label { font-weight: 600; }
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  font: inherit;
+  border: 1px solid #41576b;
+  border-radius: 10px;
+  color: #f1f5fb;
+  background: #0a141f;
+  padding: 12px;
+  resize: vertical;
+}
+#privacy { font-size: 14px; margin: 10px 0 16px; }
+#feedback button { flex: 1 1 170px; }
+#copy-feedback { background: #61efbd; color: #09261d; }
+.card:nth-child(5) small { color: #90bfff; }
+.card:nth-child(6) small { color: #c0a3ff; }
+.card.finished { border-color: #2c524a; }
+button.card:hover { border-color: #61efbd; }
+div.card:not(.finished) span:last-child { color: #adbdcf; }
+div.card.finished { background: linear-gradient(142deg,#10332e,#111c28 70%); }
+article h2 { padding-right: 18px; }
+dialog { max-height: 90vh; max-height: 90dvh; overscroll-behavior: contain; }
+#close { width: 38px; height: 38px; }
+body:has(dialog[open]) { overflow: hidden; }
+@media (max-width: 490px) {
+  #intro .actions { gap: 10px; }
+  #intro .actions button { flex: 1 1 155px; }
+  dialog { padding: 20px; }
+  .tools { gap: 0 12px; }
+  pre { padding: 10px; font-size: clamp(11px,3.3vw,14px); }
+  input { font-size: 16px; }
+  #storage { width: 100%; }
+}
