@@ -1,44 +1,44 @@
 # CyberLearn KZ
 
-**Қазақша** · Киберқауіпсіздікті жаңадан үйренушілерге арналған үш сабақ пен үш практикалық тапсырма. Тілді жоғарыдағы мәзірден таңдаңыз. Жаттығуларды бастау үшін `index.html` файлын браузерде ашыңыз.
+**English** · [Қазақша](README.kk.md) · [Русский](README.ru.md)
 
-**Русский** · Бесплатный тренажёр по основам кибербезопасности для студентов. В каждом уроке есть вопрос для самопроверки, в каждом задании CTF есть подсказка и разбор ответа.
+CyberLearn KZ is a free, offline course for practising everyday cybersecurity skills in Kazakh, Russian and English.
 
-**English** · A beginner-friendly cybersecurity course with three lessons and three CTF exercises. Open `index.html` in a browser and select EN. No registration, build step or external services required.
+## Who uses this and why it matters
 
-## Программа
+CyberLearn KZ is designed for students taking their first cybersecurity class. A learner can compare similar portal addresses, read a fictional sign-in log and check which entry in a network table uses plain HTTP. Each task includes a hint and an explanation, so students can work through mistakes on their own. In a multilingual classroom, everyone can work on the same example in their preferred language. Teachers can distribute the folder for use without an internet connection. Learners can return to unfinished exercises in the same browser without creating an account or sharing personal data.
 
-| Урок | Практика | Навык |
+## Quick start
+
+1. Download the ZIP from **Code → Download ZIP** on GitHub and extract it.
+2. Open `index.html` in your browser. If you use VS Code with Live Server, open the folder and choose **Open with Live Server** on `index.html`.
+3. Select **EN** at the top and choose **Start course**. After the three lessons, try **CTF practice**. Enter each flag in the format `KZ{...}`, including the braces.
+
+No build step or package installation is required to run the course.
+
+## Course outline
+
+| Lesson | Practice activity | What to look for |
 | --- | --- | --- |
-| Как распознать фишинг | Адрес портала | Сравнить адрес с известным доменом |
-| Защита аккаунта | Журнал входов | Отличить события разных пользователей |
-| HTTPS и сеть | Пакет без TLS | Найти в таблице запрос по обычному HTTP |
+| Spot phishing | Portal address | A domain that matches the trusted address exactly |
+| Protect your account | Sign-in log | The sequence of failed and successful sign-ins for one user |
+| HTTPS and networks | Missing TLS | A row using plain HTTP |
 
-## Запуск
+The course awards three badges. The examples are fictional and the answers are visible in the source code. Use the exercises for self-study.
 
-1. Скачайте и распакуйте проект. Откройте в VS Code папку, в которой лежит `index.html`.
-2. Если установлен Live Server, нажмите правой кнопкой по `index.html` и выберите **Open with Live Server**. Для запуска без расширений достаточно открыть этот файл в браузере. В VS Code также есть профили запуска Edge и Chrome для F5.
-3. Выберите язык вверху страницы. Кнопка «Продолжить» открывает первое незавершённое занятие. В практических заданиях вводите флаг целиком, включая `KZ` и фигурные скобки.
-4. Откройте «Награды», чтобы посмотреть условия для каждого из трёх достижений.
+## Progress and privacy
 
-Все примеры вымышлены. Ответы доступны в исходном коде. Тренажёр рассчитан на самостоятельную практику.
+The course saves your language and completed activities in your browser under `cyberlearn-kz-v1`. It does not send answers to a server. To resume, use the same browser profile and address, including the port. Opening local files directly may affect how your browser stores progress.
 
-## Прогресс
+## Bugs, translations and maintenance
 
-Браузер хранит выбранный язык и номера завершённых заданий в localStorage под ключом `cyberlearn-kz-v1`. Для переноса результата из первой версии откройте обновлённую страницу в прежнем профиле браузера с теми же протоколом, адресом и портом. Например, `http://127.0.0.1:5500` и `http://localhost:5500` используют разные хранилища. На GitHub Pages прогресс начнётся заново. При открытии файла с диска сохранение зависит от браузера.
+[**@rahatzanabek**](https://github.com/rahatzanabek) is the project contact. Open **Issues → New issue** in this repository to report a problem. Include the language, activity name, expected result and what you saw. Use fictional examples and leave out private information.
 
-Приложение не отправляет ответы на сервер. Если браузер запрещает сохранение, при перезагрузке результат сбросится.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for project files and tests. The interface and exercises are in [content.js](content.js).
 
-## Как проверить обновление
+## Further reading
 
-- Завершите три урока. При результате 3/6 перезагрузите страницу. Вкладка «Практика CTF» должна открыться с выделенным заданием «Адрес портала».
-- Откройте подсказку и попробуйте неверный ответ. Счётчик должен остаться на 3/6. После верного ответа появится объяснение.
-- Смените язык и повторите уже пройденное задание. Результат должен сохраниться без повторного начисления.
-- После 6/6 проверьте, что открыты все три награды.
+- [CISA · Secure Our World](https://www.cisa.gov/sites/default/files/2024-09/Secure-Our-World-4-Easy-Ways-Stay-Safe-Online-Tip-Sheet.pdf)
+- [MDN · Transport Layer Security](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Transport_Layer_Security)
 
-[Участие в проекте и автотесты](CONTRIBUTING.md) · [Лицензия MIT](LICENSE)
-
-## Материалы для изучения
-
-- [CISA — Secure Our World](https://www.cisa.gov/sites/default/files/2024-09/Secure-Our-World-4-Easy-Ways-Stay-Safe-Online-Tip-Sheet.pdf)
-- [MDN — Transport Layer Security](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Transport_Layer_Security)
+[MIT License](LICENSE)
