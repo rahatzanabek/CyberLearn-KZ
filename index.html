@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CyberLearn KZ — три урока и три практических задания по кибербезопасности на русском, казахском и английском языках.">
+  <title>CyberLearn KZ</title>
+  <link rel="icon" href="radar.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <strong>
+        <svg width="32" height="36" viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+          <path d="M16 2 30 8V19Q29 28 16 34Q3 28 2 19V8Z"/>
+          <path d="m9 17 5 5 10-11"/>
+        </svg>
+        CyberLearn <em>KZ</em>
+      </strong>
+      <select aria-label="Language / Язык / Тіл">
+        <option>RU</option><option>ҚАЗ</option><option>EN</option>
+      </select>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>Включите JavaScript. JavaScript қосыңыз. Enable JavaScript.</noscript>
+    <section>
+      <img src="radar.svg" alt="">
+      <div id="intro">
+        <small>CYBERLEARN / 01</small>
+        <h1></h1>
+        <p></p>
+        <button class="primary"></button>
+      </div>
+    </section>
+    <nav>
+      <button></button><button></button><button></button>
+      <div id="score" role="status">
+        <span></span>
+        <progress aria-hidden="true"></progress>
+      </div>
+    </nav>
+    <div id="cards"></div>
+    <footer></footer>
+  </main>
+  <dialog aria-labelledby="task-title">
+    <button id="close" aria-label="Close / Закрыть / Жабу">×</button>
+    <article></article>
+  </dialog>
+  <script src="content.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "msedge",
+      "request": "launch",
+      "name": "CyberLearn KZ (Edge)",
+      "file": "${workspaceFolder}/index.html"
+    },
+    {
+      "type": "chrome",
+      "request": "launch",
+      "name": "CyberLearn KZ (Chrome)",
+      "file": "${workspaceFolder}/index.html"
+    }
+  ]
+}

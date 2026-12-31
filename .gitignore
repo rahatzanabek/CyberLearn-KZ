@@ -1,0 +1,14 @@
+.DS_Store
+Thumbs.db
+desktop.ini
+.env
+.env.*
+*.log
+*.zip
+.vscode/*
+!.vscode/launch.json
+.idea/
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
