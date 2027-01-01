@@ -21,7 +21,7 @@ def check_course(browser, language, width):
     page.click("#close")
     page.click('[data-tab="4"]')
     page.locator(".subject").first.click()
-    assert page.locator("video").get_attribute("src") == "media/1-" + ["ru", "kk", "en"][language] + ".mp4"
+    assert page.locator("video").get_attribute("src").split("?")[0] == "media/1-" + ["ru", "kk", "en"][language] + ".mp4"
     page.click(".script summary")
     assert page.locator(".script li").count() == 4
     page.click("#movie-lab")

@@ -1,18 +1,66 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-200 -200 400 400">
-<defs>
-<radialGradient id="a"><stop stop-color="#27efac" stop-opacity=".3"/><stop offset="1" stop-color="#27efac" stop-opacity="0"/></radialGradient>
-<linearGradient id="b"><stop stop-color="#34efab" stop-opacity="0"/><stop offset="1" stop-color="#34efab" stop-opacity=".48"/></linearGradient>
-</defs>
-<circle r="200" fill="url(#a)"/>
-<g fill="none" stroke="#50eeb7" stroke-opacity=".32">
-<circle r="160" stroke-dasharray="1 6" stroke-width="7"/>
-<circle r="148"/><circle r="110"/><circle r="70"/><circle r="32"/>
-<path d="M-165 0H165M0-165V165M-107-107 107 107M107-107-107 107"/>
-</g>
-<path d="M0 0V-148A148 148 0 0 1 136-58Z" fill="url(#b)"/>
-<path d="M0 0 136-58" stroke="#59ffbc" stroke-width="2"/>
-<g fill="#77ffd0" stroke="#43ffae" stroke-opacity=".18" stroke-width="10">
-<circle cx="91" cy="-42" r="5"/><circle cx="-64" cy="-78" r="3"/><circle cx="26" cy="83" r="4"/><circle cx="-119" cy="42" r="4"/></g>
-<path d="M0-49 43-32V0Q41 32 0 52Q-41 32-43 0V-32Z" fill="#092e29" stroke="#64ffc5" stroke-width="3"/>
-<path d="m-18-1 13 14 24-27" fill="none" stroke="#64ffc5" stroke-width="6"/>
+  <defs>
+    <radialGradient id="light">
+      <stop stop-color="#e4ae4f" stop-opacity=".26"/>
+      <stop offset=".5" stop-color="#d69e41" stop-opacity=".09"/>
+      <stop offset="1" stop-color="#bc8126" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beam" x1=".28" y1=".2" x2=".79" y2=".91">
+      <stop stop-color="#ffc959" stop-opacity="0"/>
+      <stop offset=".7" stop-color="#edb648" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#ffdb83" stop-opacity=".42"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".8" y2="1">
+      <stop stop-color="#b17b2f"/>
+      <stop offset=".22" stop-color="#ffecb0"/>
+      <stop offset=".42" stop-color="#e8b85c"/>
+      <stop offset=".67" stop-color="#a56c22"/>
+      <stop offset=".88" stop-color="#ffe097"/>
+      <stop offset="1" stop-color="#d4a144"/>
+    </linearGradient>
+    <linearGradient id="face" x2=".52" y2="1">
+      <stop stop-color="#4c3c20"/>
+      <stop offset=".49" stop-color="#231e15"/>
+      <stop offset="1" stop-color="#0d0c0b"/>
+    </linearGradient>
+    <linearGradient id="mark" x2=".9" y2=".3">
+      <stop stop-color="#c89436"/>
+      <stop offset=".52" stop-color="#ffe39c"/>
+      <stop offset="1" stop-color="#fff2cb"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#ffe1a2" stop-opacity=".92"/>
+      <stop offset=".33" stop-color="#ffc459" stop-opacity=".36"/>
+      <stop offset="1" stop-color="#f4ab36" stop-opacity="0"/>
+    </radialGradient>
+    <g id="point">
+      <circle r="15" fill="url(#halo)"/>
+      <circle r="4" fill="#ffe29a" stroke="#fff2c3" stroke-width=".8"/>
+    </g>
+  </defs>
+  <circle r="198" fill="url(#light)"/>
+  <g fill="none" stroke="#dfb465">
+    <g opacity=".26">
+      <circle r="162" stroke-width="6" stroke-dasharray="1 5.36"/>
+      <circle r="151"/>
+      <circle r="116"/>
+      <circle r="82"/>
+      <path d="M-170 0H170M0-170V170M-108-108 108 108M108-108-108 108"/>
+    </g>
+    <circle r="161" opacity=".7" stroke-width="10" stroke-dasharray="1 41.15"/>
+    <circle r="137" opacity=".58" stroke-width="1.6" stroke-dasharray="57 198 114 233 64 195" transform="rotate(-67)"/>
+    <circle r="71" opacity=".45" stroke-dasharray="1 5.2" stroke-width="3"/>
+  </g>
+  <path d="M0 0V-151A151 151 0 0 1 138-61Z" fill="url(#beam)"/>
+  <path d="M0 0 138-61" stroke="#f7cc76" stroke-width="1.6"/>
+  <use href="#point" x="100" y="-44"/>
+  <use href="#point" x="-117" y="47"/>
+  <use href="#point" transform="translate(-64 -86) scale(.75)"/>
+  <use href="#point" transform="translate(35 95) scale(.82)"/>
+  <g stroke-linejoin="round">
+    <path d="M0-55 49-35V-2Q49 33 0 58Q-49 33-49-2V-35Z" fill="#120f09" stroke="url(#edge)" stroke-width="3.5"/>
+    <path d="M0-49 43-31V-2Q43 29 0 51Q-43 29-43-2V-31Z" fill="url(#face)" stroke="url(#edge)" stroke-width="1"/>
+    <path d="M0-48 42-30V-2Q42 28 0 50Z" fill="#0a0908" opacity=".4"/>
+    <path d="m-19 0 13 13 25-28" stroke="url(#mark)" stroke-width="7" fill="none" stroke-linecap="round"/>
+  </g>
 </svg>

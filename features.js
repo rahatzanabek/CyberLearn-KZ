@@ -17,7 +17,7 @@ function renderTopics(root, gallery, next) {
     const progress = Number(done.has(lesson.id)) + Number(done.has(lab.id))
     const active = !gallery && next?.index === i
     const block = document.createElement(gallery ? 'button' : 'div')
-    block.className = 'subject tint-' + i + (active ? ' up-next' : '')
+    block.className = 'subject' + (active ? ' up-next' : '')
     if (active) block.dataset.task = String(next.id)
     const icon = `<svg viewBox="0 0 32 32" aria-hidden="true">${glyphs[i]}</svg>`
     block.innerHTML = `
@@ -78,7 +78,7 @@ function openMovie(i) {
   $('article').innerHTML = `
     <small>${t('video')} / ${number(i)} · 0:28</small>
     <h2 id="task-title">${title}</h2>
-    <video controls playsinline preload="metadata" aria-label="${title}" src="media/${i + 1}-${languages[lang]}.mp4"></video>
+    <video controls playsinline preload="metadata" aria-label="${title}" src="media/${i + 1}-${languages[lang]}.mp4?v=14"></video>
     <p id="media-error" hidden>${t('videoFallback')}</p>
     <label id="voice" hidden><input type="checkbox">${t('voice')}</label>
     <details class="script"><summary>${t('transcript')}</summary><ol>${lines.map(s => '<li>' + s + '</li>').join('')}</ol></details>
