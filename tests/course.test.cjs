@@ -5,7 +5,7 @@ const vm = require('node:vm')
 const fs = require('node:fs')
 const path = require('node:path')
 
-const script = new vm.Script(['content.js', 'app.js'].map(file =>
+const script = new vm.Script(['content.js', 'videos.js', 'academy.js', 'features.js', 'app.js'].map(file =>
   fs.readFileSync(path.join(__dirname, '..', file), 'utf8')).join('\n;'))
 const key = 'cyberlearn-kz-v1'
 const site = 'https://rahatzanabek.github.io/CyberLearn-KZ/'
@@ -29,9 +29,9 @@ function boot(state, hash = '', blocked = false) {
   const location = { hash, protocol: 'https:', pathname: '/CyberLearn-KZ/', search: '' }
   function element() {
     return {
-      children: [], dataset: {}, classList: { toggle() {}, add() {} },
+      children: [], dataset: {}, classList: { toggle() {}, add() {}, remove() {} },
       setAttribute(k, v) { this[k] = v },
-      append(node) { this.children.push(node) },
+      append(...nodes) { this.children.push(...nodes) }, pause() {},
       replaceChildren() { this.children = [] },
       focus() {}, scrollIntoView() {}, select() {},
       showModal() { this.open = true },
@@ -40,13 +40,13 @@ function boot(state, hash = '', blocked = false) {
     }
   }
   const answers = Array.from({ length: 3 }, element)
-  const nav = Array.from({ length: 3 }, element)
+  const nav = Array.from({ length: 6 }, element)
   const $ = selector => {
     if (!elements.has(selector)) elements.set(selector, element())
     return elements.get(selector)
   }
   const context = vm.createContext({
-    URLSearchParams, localStorage: storage, location,
+    AbortController, setTimeout, clearTimeout, URLSearchParams, localStorage: storage, location,
     history: { replaceState(_state, _title, path) {
       assert.equal(path, '/CyberLearn-KZ/')
       location.hash = ''
@@ -173,4 +173,118 @@ test('invalid progress and disabled storage', () => {
   b.answers[1].onclick()
   assert.equal(b.$('progress').value, 1)
   assert.match(b.$('#storage').textContent, /перезагрузки/)
+})
+
+const complete = Array.from({length: 12}, (_,i) => i)
+test('topics, all 18 local movies, transcripts, links, quiz translations and saved viewing history', async () => {
+  for (const [lang, code] of ['ru', 'kk', 'en'].entries()) {
+    const home = boot({lang})
+    assert.equal(home.read('tab'), 3)
+    assert.equal(home.$('#cards').children.length, 6)
+    const lines = home.read('[...videos.flat(), ...everyday, ...quiz.flat().filter(s=>typeof s==="string")]')
+    for (const line of lines) {
+      assert.equal(line.split('|').length,3)
+      assert.ok(line.split('|').every(s => s.trim().length))
+    }
+    home.nav[4].onclick()
+    assert.equal(home.$('#cards').children.length, 6)
+    for (let i=1; i<=6; i++) {
+      const name = 'media/' + i + '-' + code + '.mp4'
+      const movie = fs.readFileSync(path.join(__dirname, '..', name))
+      assert.equal(movie.toString('ascii',4,8),'ftyp')
+      const { $, read, copied, state } = boot({lang}, '#video-' + i)
+      assert.equal(read('dialog.open'),true)
+      assert.ok($('article').innerHTML.includes(name))
+      assert.equal(($('article').innerHTML.match(/<li>/g)||[]).length,4)
+      await $('#copy-video').onclick()
+      assert.equal(copied[0],site+'#video-'+i)
+      $('video').onended()
+      assert.deepEqual(state(),{lang,done:[],watched:[i-1]})
+      $('#movie-lab').onclick()
+      assert.equal(read('current.slug'),'ctf-'+i)
+      assert.equal($('video').onplay,null)
+    }
+    const author = boot({lang}, '#author')
+    assert.match(author.$('article').innerHTML, /@rahatzanabek/)
+  }
+})
+
+test('only graduates unlock the quiz, mistakes map to topics and best score persists', () => {
+  for (const lang of [0,1,2]) {
+    const locked = boot({lang,done:complete.slice(1),best:6})
+    locked.read('startQuiz()')
+    assert.equal(locked.read('rankingDraft()'),null)
+    assert.equal(locked.$('dialog').open,undefined)
+    const run = (state, score) => {
+      const s = boot(state)
+      const {$,read} = s
+      read('startQuiz()')
+      for(let i=0;i<6;i++) {
+        const expected = read('translate(quiz['+i+'][1+quiz['+i+'][4]])')
+        const options = $('#answers').children.slice(-3)
+        const chosen = options.find(b => (b.textContent === expected) === (i<score))
+        chosen.onclick()
+        chosen.onclick()
+        assert.ok(options.every(b => b.disabled))
+        assert.equal(options.filter(b => b.textContent.startsWith('✓')).length, 1)
+        $('#advance').onclick()
+      }
+      assert.equal($('#revisit').children.length,6-score)
+      assert.deepEqual(s.state().done,complete)
+      assert.equal(s.opened.length,0)
+      const url = new URL(read('rankingDraft()'))
+      assert.equal(url.origin+url.pathname,'https://github.com/rahatzanabek/CyberLearn-KZ/issues/new')
+      assert.equal(url.searchParams.get('title'),'[CyberLearn KZ] 12/12 · '+s.state().best+'/6')
+      assert.ok(url.searchParams.get('body').includes('CyberLearn-KZ-Ranking-v1'))
+      return s.state()
+    }
+    const a=run({lang,done:complete},0)
+    assert.equal(a.best,0)
+    const b=run(a,6)
+    assert.equal(b.best,6)
+    assert.equal(run(b,3).best,6)
+  }
+})
+
+test('ranking requires explicit consent, one best score per login, shared ranks and no feedback/PRs', () => {
+  const {read}=boot({lang:1,done:complete,best:5})
+  const draft=new URL(read('rankingDraft()'))
+  const issue={state:'open',number:1,title:draft.searchParams.get('title'),body:draft.searchParams.get('body')}
+  const user=(login,n=5,options={})=>({...issue,title:issue.title.replace('5/6',n+'/6'),user:{type:'User',login},...options})
+  const rows=[
+    user('First',0),user('first',6,{number:2}),user('Ada',6),user('tester'),user('low',0),
+    user('bad',7),user('bad2',2,{locked:true}),user('not-ok',2,{labels:[{name:'invalid'}]}),
+    user('removed',5,{state:'closed'}),user('feedback',3,{title:'[RU] Отзыв — CTF / 01'}),
+    user('unused',5,{body:'CyberLearn-KZ-Ranking-v1'}),user('oops',5,{body:''}),
+    user('pr',6,{pull_request:{}}),user('<html>'),user('bot',5,{user:{type:'Bot',login:'robot'}})
+  ]
+  const result=read('standings('+JSON.stringify(rows)+')')
+  assert.deepEqual(Array.from(result,x=>[x.login,x.score,x.rank,x.issue]),[
+    ['Ada',6,1,1],['first',6,1,2],['tester',5,3,1],['low',0,4,1]
+  ])
+})
+
+test('only ranking view fetches GitHub public data, supports pagination, failures and result removal', async () => {
+  const {read,nav,$}=boot({})
+  read(`let calls=0
+    var fetch = async (url,options) => {
+      calls++
+      if(!url.startsWith('https://api.github.com/repos/rahatzanabek/CyberLearn-KZ/issues?') ||
+        options.credentials!=='omit'||options.referrerPolicy!=='no-referrer') throw Error('Unexpected fetch')
+      return {ok:true,json:async()=>url.endsWith('page=1')?Array(100).fill({}):[]}
+    }`)
+  nav[0].onclick()
+  nav[3].onclick()
+  nav[4].onclick()
+  assert.equal(read('calls'),0)
+  $('#board').isConnected=true
+  nav[5].onclick()
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.equal(read('calls'),2)
+  assert.match($('#board').innerHTML,/Пока никто/)
+  read('fetch=async()=>({ok:false,status:403})')
+  await $('#reload').onclick()
+  assert.match($('#board').textContent,/Не удалось/)
+  assert.equal($('#reload').disabled,false)
+  assert.equal(read('rankingDraft()'),null)
 })

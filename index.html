@@ -6,7 +6,7 @@
   <meta name="description" content="CyberLearn KZ — шесть уроков и шесть практических заданий по кибербезопасности на русском, казахском и английском языках.">
   <title>CyberLearn KZ</title>
   <link rel="icon" href="radar.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
   <header>
@@ -18,6 +18,7 @@
         </svg>
         CyberLearn <em>KZ</em>
       </strong>
+      <button class="text-action" id="author"></button>
       <select aria-label="Language / Язык / Тіл">
         <option>RU</option><option>ҚАЗ</option><option>EN</option>
       </select>
@@ -39,12 +40,18 @@
       </div>
     </section>
     <nav>
-      <button></button><button></button><button></button>
+      <button data-tab="3"></button>
+      <button data-tab="4"></button>
+      <button data-tab="0"></button>
+      <button data-tab="1"></button>
+      <button data-tab="2"></button>
+      <button data-tab="5"></button>
       <div id="score" role="status">
         <span></span>
         <progress aria-hidden="true"></progress>
       </div>
     </nav>
+    <div id="finish" hidden></div>
     <div id="cards"></div>
     <footer>
       <span id="storage"></span>
@@ -71,7 +78,10 @@
       <output id="response" aria-live="polite"></output>
     </div>
   </dialog>
-  <script src="content.js?v=12"></script>
-  <script src="app.js?v=12"></script>
+  <script src="content.js?v=13"></script>
+  <script src="videos.js?v=13"></script>
+  <script src="academy.js?v=13"></script>
+  <script src="features.js?v=13"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>

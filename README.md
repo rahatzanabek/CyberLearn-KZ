@@ -31,6 +31,14 @@ No build step or package installation is required to run the course.
 
 The course awards six badges. The examples are fictional and the answers are visible in the source code. Use the exercises for self-study.
 
+## Watch, practise and compare
+
+[Topics](https://rahatzanabek.github.io/CyberLearn-KZ/#topics) · [Video lessons](https://rahatzanabek.github.io/CyberLearn-KZ/#videos) · [Final quiz and rankings](https://rahatzanabek.github.io/CyberLearn-KZ/#top) · [About](https://rahatzanabek.github.io/CyberLearn-KZ/#author)
+
+Each topic links a 28-second video, a lesson and a CTF challenge. The videos contain on-screen captions and have a transcript. If a local voice for your language is available, you can turn on narration. You can watch offline with the downloaded folder. Video playback is optional.
+
+After 12/12, answer six new questions and revisit the videos for missed topics. The best score and watched videos stay in the same browser. Only the rankings need an internet connection to read public GitHub issues. Joining is optional. Opening a draft sends the score and consent text to GitHub in a URL. Review it and post it unchanged to display your GitHub username and score publicly. Refresh the rankings. Close the issue to hide that entry from the table. The issue itself remains public. Self-reported scores are for practice, with one best score per account and shared ranks for ties.
+
 ## Progress and privacy
 
 The course saves your language and completed activities in your browser under `cyberlearn-kz-v1`. It does not send answers to a server. To resume, use the same browser profile and address, including the port. Opening local files directly may affect how your browser stores progress.

@@ -6,7 +6,7 @@ const languages = ['ru', 'kk', 'en']
 const storageKey = 'cyberlearn-kz-v1'
 const site = 'https://rahatzanabek.github.io/CyberLearn-KZ/'
 const repo = 'https://github.com/rahatzanabek/CyberLearn-KZ'
-const sectionNames = ['lessons', 'practice', 'badges']
+const sectionNames = ['lessons', 'practice', 'badges', 'categories', 'films', 'top']
 
 // A course round has three lessons followed by three labs. IDs 0–5 are the
 // original activities, including the original labs at IDs 3, 4 and 5.
@@ -18,6 +18,8 @@ const byId = new Map(activities.map(item => [item.id, item]))
 const done = new Set()
 let lang = 0
 let saved = true
+let best = null
+const watched = new Set()
 let current = null
 let opener = null
 
@@ -25,8 +27,14 @@ function readProgress() {
   try {
     const state = JSON.parse(localStorage.getItem(storageKey))
     if (Number.isInteger(state?.lang) && languages[state.lang]) lang = state.lang
+    if (Array.isArray(state?.watched)) {
+      for (const i of state.watched) if (Number.isInteger(i) && videos[i]) watched.add(i)
+    }
     if (Array.isArray(state?.done)) {
       for (const id of state.done) if (byId.has(id)) done.add(id)
+    }
+    if (done.size === activities.length && Number.isInteger(state?.best) && state.best >= 0 && state.best <= quiz.length) {
+      best = state.best
     }
   } catch {
     saved = false
@@ -35,7 +43,7 @@ function readProgress() {
 
 function saveProgress() {
   try {
-    localStorage.setItem(storageKey, JSON.stringify({ lang, done: [...done] }))
+    localStorage.setItem(storageKey, JSON.stringify({ lang, done: [...done], best: best ?? undefined, watched: watched.size ? [...watched] : undefined }))
     saved = true
   } catch {
     saved = false
@@ -62,19 +70,21 @@ function achievements() {
 }
 
 readProgress()
-let tab = nextTask()?.tab ?? 2
+let tab = done.size ? (nextTask()?.tab ?? 2) : 3
 
 function render() {
   const next = nextTask()
   document.documentElement.lang = languages[lang]
   $('select').selectedIndex = lang
+  $('#author').textContent = t('author')
   $('#outline').textContent = t('outline')
   $('#intro h1').textContent = t('title')
   $('#intro p').textContent = t('summary')
   $('#start').textContent = t(!next ? 'badges' : done.size ? 'resume' : 'start') + '  →'
   $('#share').textContent = t('share')
   $('#share-status').textContent = ''
-  document.querySelectorAll('nav button').forEach((button, i) => {
+  document.querySelectorAll('nav button').forEach((button, index) => {
+    const i = Number(button.dataset.tab ?? index)
     button.textContent = t(sectionNames[i])
     button.setAttribute('aria-pressed', String(i === tab))
     button.classList.toggle('active', i === tab)
@@ -85,14 +95,23 @@ function render() {
   $('#storage').textContent = t(saved ? 'saved' : 'session')
   $('#source').textContent = t('credits') + ' ↗'
   $('#comment').textContent = t('general')
+  const finish = $('#finish')
+  finish.hidden = !!next || tab === 5
+  if (!finish.hidden) {
+    finish.innerHTML = '<b>✓ ' + t('complete') + '</b><button>' + t('finalTop') + ' →</button>'
+    $('#finish button').onclick = () => switchTab(5)
+  }
   renderCards(next)
 }
 
 function renderCards(next) {
   const isBadge = tab === 2
-  const list = isBadge ? achievements() : activities.filter(item => item.tab === tab)
   const cards = $('#cards')
   cards.replaceChildren()
+  cards.className = ['','', '', 'topics', 'gallery', 'leaderboard'][tab]
+  if (tab === 3 || tab === 4) return renderTopics(cards, tab === 4, next)
+  if (tab === 5) return renderTop(cards)
+  const list = isBadge ? achievements() : activities.filter(item => item.tab === tab)
   list.forEach((item, index) => {
     const finished = isBadge ? item[1] : done.has(item.id)
     const highlight = !isBadge && item === next
@@ -151,7 +170,7 @@ function setFeedbackOpen(show) {
   }
 }
 
-function prepareDialog(item) {
+function prepareDialog(item, general = false) {
   if (!dialog.open) opener = document.activeElement
   current = item
   $('#comment-text').value = ''
@@ -167,7 +186,7 @@ function prepareDialog(item) {
   if (!dialog.open) dialog.showModal()
   dialog.scrollTop = 0
   $('#close').focus()
-  setFeedbackOpen(!item)
+  setFeedbackOpen(general)
 }
 
 function feedbackDraft() {
@@ -184,9 +203,10 @@ function feedbackDraft() {
 }
 
 $('#feedback-toggle').onclick = () => setFeedbackOpen($('#feedback').hidden)
+$('#author').onclick = showAuthor
 $('#comment').onclick = () => {
   $('article').innerHTML = '<small>CyberLearn KZ</small><h2 id="task-title">' + t('general') + '</h2>'
-  prepareDialog(null)
+  prepareDialog(null, true)
 }
 $('#copy-feedback').onclick = () => {
   const draft = feedbackDraft()
@@ -205,6 +225,7 @@ $('#draft').onclick = () => {
 }
 
 function openTask(task) {
+  stopMovie()
   const rows = task.rows.map(translate)
   const isLab = task.tab === 1
   if (tab !== task.tab) {
@@ -267,6 +288,13 @@ function openTask(task) {
       }
     })
   }
+  if (!isLab) {
+    const watch = document.createElement('button')
+    watch.className = 'text-action watch'
+    watch.textContent = '▶  ' + t('watch') + '  ·  0:28'
+    watch.onclick = () => openMovie(task.index)
+    $('article').append(watch)
+  }
   prepareDialog(task)
 }
 
@@ -277,6 +305,8 @@ $('select').onchange = event => {
 }
 $('#close').onclick = () => dialog.close()
 dialog.onclose = () => {
+  if (dialog.open) return
+  stopMovie()
   $('#comment-text').value = ''
   $('#response').textContent = ''
   if (tab !== 2) {
@@ -293,16 +323,27 @@ $('#start').onclick = () => {
 $('#share').onclick = () => copyText(site, $('#share-status'), 'linkCopied')
 $('#share-task').onclick = () => copyText(taskUrl(current), $('#link-status'), 'linkCopied')
 document.querySelectorAll('nav button').forEach((button, i) => {
-  button.onclick = () => {
-    tab = i
-    render()
-  }
+  button.onclick = () => switchTab(Number(button.dataset.tab ?? i))
 })
+
+function switchTab(index) {
+  tab = index
+  render()
+}
 
 function followLink() {
   const item = activities.find(task => '#' + task.slug === location.hash)
-  if (!item) return
-  openTask(item)
+  const route = location.hash.slice(1)
+  const movie = /^video-([1-6])$/.exec(route)
+  if (!item && !movie && !['videos', 'topics', 'top', 'author'].includes(route)) return
+  if (item) openTask(item)
+  else if (movie) openMovie(Number(movie[1]) - 1)
+  else if (route === 'author') showAuthor()
+  else {
+    if (dialog.open) dialog.close()
+    switchTab({ videos: 4, topics: 3, top: 5 }[route])
+    $('nav').scrollIntoView({ block: 'start' })
+  }
   // Consume a shared link once so that a later reload can resume the course.
   if (location.protocol === 'https:' || location.protocol === 'http:') {
     history.replaceState(null, '', location.pathname + location.search)
