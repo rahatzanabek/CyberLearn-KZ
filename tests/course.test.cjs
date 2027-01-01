@@ -5,7 +5,7 @@ const vm = require('node:vm')
 const fs = require('node:fs')
 const path = require('node:path')
 
-const script = new vm.Script(['content.js', 'videos.js', 'academy.js', 'features.js', 'app.js'].map(file =>
+const script = new vm.Script(['content.js', 'videos.js', 'academy.js', 'features.js', 'challenges.js', 'arena.js', 'app.js'].map(file =>
   fs.readFileSync(path.join(__dirname, '..', file), 'utf8')).join('\n;'))
 const key = 'cyberlearn-kz-v1'
 const site = 'https://rahatzanabek.github.io/CyberLearn-KZ/'
@@ -40,17 +40,17 @@ function boot(state, hash = '', blocked = false) {
     }
   }
   const answers = Array.from({ length: 3 }, element)
-  const nav = Array.from({ length: 6 }, element)
+  const nav = Array.from({ length: 8 }, element)
   const $ = selector => {
     if (!elements.has(selector)) elements.set(selector, element())
     return elements.get(selector)
   }
   const context = vm.createContext({
-    AbortController, setTimeout, clearTimeout, URLSearchParams, localStorage: storage, location,
-    history: { replaceState(_state, _title, path) {
-      assert.equal(path, '/CyberLearn-KZ/')
-      location.hash = ''
-    } },
+    crypto: require('node:crypto').webcrypto, TextEncoder, atob, AbortController, setTimeout, clearTimeout, URLSearchParams, localStorage: storage, location,
+    history: {
+      replaceState(_state, _title, hash) { location.hash = hash },
+      pushState(_state, _title, hash) { location.hash = hash }
+    },
     document: { querySelector: $, querySelectorAll: () => nav, createElement: element, documentElement: {} },
     navigator: { clipboard: { writeText: async s => { copied.push(s) } } },
     window: { addEventListener() {}, open(url) { opened.push(url) } }
@@ -100,7 +100,7 @@ test('all 64 legacy progress sets for each language keep the previous badges and
   for (const lang of [0, 1, 2]) {
     for (let mask = 0; mask < 64; mask++) {
       const done = [0,1,2,3,4,5].filter(i => mask & (1 << i))
-      const { $, read } = boot({ lang, done })
+      const { $, read } = boot({ lang, done }, '#topics')
       assert.equal($('select').selectedIndex, lang)
       assert.equal($('progress').value, done.length)
       assert.equal($('progress').max, 12)
@@ -119,13 +119,13 @@ for (const lang of [0, 1, 2]) {
     const expected = [1,2,0,'B','104','NOTE',1,2,0,'A2','R4','24']
     for (let id = 0; id < expected.length; id++) {
       const a = expected[id]
-      const { $, read, answers, state: saved } = boot(state)
+      const { $, read, answers, state: saved } = boot(state, '#topics')
       $('#start').onclick()
       assert.equal(read('current.id'), id)
       const attempt = ok => {
         if (typeof a === 'number') answers[ok ? a : (a + 1) % 3].onclick()
         else {
-          $('input').value = ok ? ' kz{' + a.toLowerCase() + '} ' : 'bad'
+          $('#exercise input').value = ok ? ' kz{' + a.toLowerCase() + '} ' : 'bad'
           $('form').onsubmit({ preventDefault() {} })
         }
       }
@@ -140,10 +140,10 @@ for (const lang of [0, 1, 2]) {
       if (id < 11) assert.equal(read('current.id'), id + 1)
       else assert.equal(read('tab'), 2)
     }
-    const { $, nav, answers } = boot(state)
-    assert.equal($('#cards').children.filter(c => c.innerHTML.includes('✓')).length, 6)
-    nav[0].onclick()
-    $('#cards').children[0].onclick()
+    const { $, nav, answers, read } = boot(state, '#badges')
+    assert.equal($('#cards').children.filter(c => c.className.includes('finished')).length, 6)
+    nav[3].onclick()
+    read('openTask(byId.get(0))')
     answers[1].onclick()
     assert.equal($('progress').value, 12)
   })
@@ -153,7 +153,7 @@ test('links, private copy and explicit GitHub draft never change course progress
   const state = { lang: 1, done: [0,1] }
   const { $, read, copied, opened, state: saved } = boot(state, '#ctf-5')
   assert.equal(read('current.id'), 10)
-  assert.equal(read('location.hash'), '')
+  assert.equal(read('location.hash'), '#topics')
   await $('#share-task').onclick()
   assert.equal(copied[0], site + '#ctf-5')
   $('#feedback-toggle').onclick()
@@ -183,7 +183,7 @@ test('links, private copy and explicit GitHub draft never change course progress
 })
 
 test('invalid progress and disabled storage', () => {
-  const a = boot({ lang: 42, done: [2, 2, 19, '5', -1] })
+  const a = boot({ lang: 42, done: [2, 2, 19, '5', -1] }, '#topics')
   assert.equal(a.$('progress').value, 1)
   assert.equal(a.$('select').selectedIndex, 0)
   const b = boot({}, '#lesson-4', true)
@@ -193,12 +193,12 @@ test('invalid progress and disabled storage', () => {
 })
 
 const complete = Array.from({length: 12}, (_,i) => i)
-test('topics, all 18 local movies, transcripts, links, quiz translations and saved viewing history', async () => {
+test('topics, all 18 local movies, transcripts, links, translations and saved viewing history', async () => {
   for (const [lang, code] of ['ru', 'kk', 'en'].entries()) {
     const home = boot({lang})
-    assert.equal(home.read('tab'), 3)
+    assert.equal(home.read('tab'), 6)
     assert.equal(home.$('#cards').children.length, 6)
-    const lines = home.read('[...videos.flat(), ...everyday, ...quiz.flat().filter(s=>typeof s==="string")]')
+    const lines = home.read('[...videos.flat(), ...everyday]')
     for (const line of lines) {
       assert.equal(line.split('|').length,3)
       assert.ok(line.split('|').every(s => s.trim().length))
@@ -226,47 +226,10 @@ test('topics, all 18 local movies, transcripts, links, quiz translations and sav
   }
 })
 
-test('only graduates unlock the quiz, mistakes map to topics and best score persists', () => {
-  for (const lang of [0,1,2]) {
-    const locked = boot({lang,done:complete.slice(1),best:6})
-    locked.read('startQuiz()')
-    assert.equal(locked.read('rankingDraft()'),null)
-    assert.equal(locked.$('dialog').open,undefined)
-    const run = (state, score) => {
-      const s = boot(state)
-      const {$,read} = s
-      read('startQuiz()')
-      for(let i=0;i<6;i++) {
-        const expected = read('translate(quiz['+i+'][1+quiz['+i+'][4]])')
-        const options = $('#answers').children.slice(-3)
-        const chosen = options.find(b => (b.textContent === expected) === (i<score))
-        chosen.onclick()
-        chosen.onclick()
-        assert.ok(options.every(b => b.disabled))
-        assert.equal(options.filter(b => b.textContent.startsWith('✓')).length, 1)
-        $('#advance').onclick()
-      }
-      assert.equal($('#revisit').children.length,6-score)
-      assert.deepEqual(s.state().done,complete)
-      assert.equal(s.opened.length,0)
-      const url = new URL(read('rankingDraft()'))
-      assert.equal(url.origin+url.pathname,'https://github.com/rahatzanabek/CyberLearn-KZ/issues/new')
-      assert.equal(url.searchParams.get('title'),'[CyberLearn KZ] 12/12 · '+s.state().best+'/6')
-      assert.ok(url.searchParams.get('body').includes('CyberLearn-KZ-Ranking-v1'))
-      return s.state()
-    }
-    const a=run({lang,done:complete},0)
-    assert.equal(a.best,0)
-    const b=run(a,6)
-    assert.equal(b.best,6)
-    assert.equal(run(b,3).best,6)
-  }
-})
-
 test('ranking requires explicit consent, one best score per login, shared ranks and no feedback/PRs', () => {
   const {read}=boot({lang:1,done:complete,best:5})
-  const draft=new URL(read('rankingDraft()'))
-  const issue={state:'open',number:1,title:draft.searchParams.get('title'),body:draft.searchParams.get('body')}
+  assert.equal(read('rankingDraft()'),null)
+  const issue={state:'open',number:1,title:'[CyberLearn KZ] 12/12 · 5/6',body:read("t('postText')")+'\n\nCyberLearn-KZ-Ranking-v1'}
   const user=(login,n=5,options={})=>({...issue,title:issue.title.replace('5/6',n+'/6'),user:{type:'User',login},...options})
   const rows=[
     user('First',0),user('first',6,{number:2}),user('Ada',6),user('tester'),user('low',0),
@@ -275,7 +238,7 @@ test('ranking requires explicit consent, one best score per login, shared ranks 
     user('unused',5,{body:'CyberLearn-KZ-Ranking-v1'}),user('oops',5,{body:''}),
     user('pr',6,{pull_request:{}}),user('<html>'),user('bot',5,{user:{type:'Bot',login:'robot'}})
   ]
-  const result=read('standings('+JSON.stringify(rows)+')')
+  const result=read('standings('+JSON.stringify(rows)+', true)')
   assert.deepEqual(Array.from(result,x=>[x.login,x.score,x.rank,x.issue]),[
     ['Ada',6,1,1],['first',6,1,2],['tester',5,3,1],['low',0,4,1]
   ])
@@ -290,7 +253,7 @@ test('only ranking view fetches GitHub public data, supports pagination, failure
         options.credentials!=='omit'||options.referrerPolicy!=='no-referrer') throw Error('Unexpected fetch')
       return {ok:true,json:async()=>url.endsWith('page=1')?Array(100).fill({}):[]}
     }`)
-  nav[0].onclick()
+  nav[6].onclick()
   nav[3].onclick()
   nav[4].onclick()
   assert.equal(read('calls'),0)
@@ -304,4 +267,106 @@ test('only ranking view fetches GitHub public data, supports pagination, failure
   assert.match($('#board').textContent,/Не удалось/)
   assert.equal($('#reload').disabled,false)
   assert.equal(read('rankingDraft()'),null)
+})
+
+const groups = ['crypto', 'web', 'pwn', 'stego', 'forensics', 'osint']
+test('six categories with three increasing levels, stable ids and three translations', () => {
+  const { read } = boot({})
+  const tasks = read('challenges')
+  assert.equal(tasks.length,18)
+  assert.equal(new Set(tasks.map(c=>c.slug)).size,18)
+  assert.equal(read('maxScore'),3600)
+  assert.deepEqual(Array.from(read('tracks'), t=>t.key),groups)
+  for (const track of read('tracks')) {
+    const list = tasks.filter(t=>t.track===track.key)
+    assert.deepEqual(Array.from(list, c=>[c.level,c.points]),[[1,100],[2,200],[3,300]])
+    for (const c of list) {
+      assert.match(c.slug,/^[a-z]+-[a-z]+$/)
+      assert.ok(c.data && c.flag && c.rows[1])
+      assert.equal(c.steps.length,2)
+      for (const line of [track.name,track.description,c.rows[0],...c.rows.slice(2),...c.steps]) {
+        assert.equal(line.split('|').length,3,line)
+        assert.ok(line.split('|').every(s=>s.trim()))
+      }
+    }
+  }
+})
+
+test('built-in digest, signature and stencil tools reproduce the examples',async()=>{
+  const {read}=boot({})
+  const digest=await read('inspectSample(challenges[0])')
+  assert.ok(digest.startsWith('NOVA'))
+  assert.deepEqual(digest.split('\n').map(line=>line.split('   ')[1]),Array.from(read('samples.digests')))
+  assert.equal(digest.split('\n')[1].slice(7),read('challenges[0].data.split("\\n")[1]'))
+  assert.equal(await read('inspectSample(challenges[2])'),'R14   FAIL\nR09   OK\nR12   OK\nR11   OK')
+  assert.equal((await read('inspectSample(challenges[10])')).replace(/[^A-Z]/g,''),'GLOW')
+  read('crypto=undefined')
+  assert.ok((await read('inspectSample(challenges[0])')).endsWith(digest))
+})
+
+test('XP is automatic after the first flag, independent of Basics and never doubled',async()=>{
+  let state={lang:1,done:complete,best:5,watched:[0,2],solved:['bad','bad']}
+  const tasks=boot({}).read('challenges')
+  let points=0
+  for (const task of tasks) {
+    const ctx=boot(state,'#'+task.slug)
+    const {$,read,copied,opened}=ctx
+    assert.equal(read('current.slug'),task.slug)
+    assert.equal(read('location.hash'),'#'+task.track)
+    assert.equal(read('scoreFor(solved)'),points)
+    await $('#share-task').onclick()
+    assert.equal(copied[0],site+'#'+task.slug)
+    const submit=value=>{
+      $('#flag').value=value
+      $('form').onsubmit({preventDefault(){}})
+    }
+    submit('bad')
+    assert.ok($('#result').textContent)
+    assert.equal(read('scoreFor(solved)'),points)
+    submit(' kz{'+task.flag.toLowerCase()+'} ')
+    points+=task.points
+    assert.equal(read('scoreFor(solved)'),points)
+    assert.ok($('#exercise').innerHTML.includes('KZ{'+task.flag+'}'))
+    read('openChallenge(current)')
+    submit(task.flag)
+    assert.equal(read('scoreFor(solved)'),points)
+    assert.equal(opened.length,0)
+    const url=new URL(read('rankingDraft()'))
+    assert.equal(url.searchParams.get('title'),'[CyberLearn CTF] '+points+' XP')
+    assert.doesNotMatch(url.searchParams.get('body'),/KZ\{/)
+    state=ctx.state()
+    assert.equal(state.best,5)
+    assert.deepEqual(state.done,complete)
+    assert.deepEqual(state.watched,[0,2])
+  }
+  assert.equal(points,3600)
+  assert.equal(state.solved.length,18)
+  const blocked=boot({},'#crypto-digest',true)
+  blocked.$('#flag').value='MINT'
+  blocked.$('form').onsubmit({preventDefault(){}})
+  assert.equal(blocked.read('scoreFor(solved)'),100)
+  assert.match(blocked.$('#storage').textContent,/перезагрузки/)
+})
+
+test('CTF leaderboard counts distinct valid IDs, handles ties and rejects invalid consent or totals',()=>{
+  const {read}=boot({})
+  const issue=(login,count,lang=0)=>{
+    const ids=Array.from(read('challenges'),t=>t.slug).slice(0,count)
+    const link=new URL(boot({solved:ids,lang}).read('rankingDraft()'))
+    return {state:'open',number:count,user:{type:'User',login},title:link.searchParams.get('title'),body:link.searchParams.get('body')}
+  }
+  const {body}=issue('A',1)
+  const rows=[
+    issue('A',1),issue('a',3,2),issue('B',3,1),issue('C',2),
+    {...issue('D',1),body:body.split('\n').slice(2).join('\n')},
+    {...issue('E',1),title:'[CyberLearn CTF] 3600 XP'},
+    {...issue('F',1),body:body+', crypto-digest'},
+    {...issue('G',1),body:body+', missing'},
+    {...issue('H',1),state:'closed'},{...issue('J',1),locked:true},
+    {...issue('K',1),pull_request:{}},{...issue('M',1),labels:[{name:'invalid'}]}
+  ]
+  const result=read('standings('+JSON.stringify(rows)+')')
+  assert.deepEqual(Array.from(result,x=>[x.login,x.score,x.rank]),[['a',600,1],['B',600,1],['C',300,3]])
+  assert.equal(read('rankFor('+JSON.stringify(result)+',300)'),3)
+  assert.equal(read('standings('+JSON.stringify(rows)+',true).length'),0)
 })

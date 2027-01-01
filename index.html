@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="google-site-verification" content="6mKsVb7LKulR1TWlJlgErzaR5Lyw07Spy6BqiPBWink" />
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Научись распознавать фишинг, защищать аккаунты и восстанавливать файлы. Бесплатный курс с видео и заданиями CTF на русском, казахском и английском языках.">
+  <meta name="description" content="Решай 18 задач CTF с подсказками и пошаговыми разборами. Крипто, веб, PWN, стего, форензика и OSINT на русском, казахском и английском языках.">
   <meta name="theme-color" content="#090909">
-  <title>CyberLearn KZ — Основы кибербезопасности</title>
+  <title>CyberLearn KZ — Тренажёр CTF</title>
   <link rel="canonical" href="https://rahatzanabek.github.io/CyberLearn-KZ/">
   <link rel="icon" href="shield.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
   <header>
@@ -29,9 +29,9 @@
     <section>
       <img src="radar.svg?v=14" alt="">
       <div id="intro">
-        <small id="outline">6 видео  /  6 уроков  /  6 задач CTF</small>
-        <h1>Основы кибербезопасности</h1>
-        <p>Проверь подозрительное письмо, разберись с правами доступа и восстанови учебный проект из копии.</p>
+        <small id="outline">6 категорий  /  18 задач  /  3 уровня</small>
+        <h1>Тренажёр CTF</h1>
+        <p>Выбери категорию и найди флаг KZ{...}. В каждой задаче есть подсказка и пошаговый разбор.</p>
         <div class="actions">
           <button class="primary" id="start"></button>
           <button id="share"></button>
@@ -40,10 +40,10 @@
       </div>
     </section>
     <nav>
+      <button data-tab="6"></button>
+      <button data-tab="7"></button>
       <button data-tab="3"></button>
       <button data-tab="4"></button>
-      <button data-tab="0"></button>
-      <button data-tab="1"></button>
       <button data-tab="2"></button>
       <button data-tab="5"></button>
       <div id="score" role="status">
@@ -52,6 +52,7 @@
       </div>
     </nav>
     <div id="finish" hidden></div>
+    <div id="track-bar" hidden></div>
     <div id="cards"></div>
     <footer>
       <span id="storage"></span>
@@ -80,8 +81,10 @@
   </dialog>
   <script src="content.js?v=13"></script>
   <script src="videos.js?v=13"></script>
-  <script src="academy.js?v=13"></script>
-  <script src="features.js?v=14"></script>
-  <script src="app.js?v=15"></script>
+  <script src="academy.js?v=16"></script>
+  <script src="features.js?v=16"></script>
+  <script src="challenges.js?v=16"></script>
+  <script src="arena.js?v=16"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>

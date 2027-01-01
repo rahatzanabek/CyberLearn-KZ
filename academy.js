@@ -1,7 +1,7 @@
-// Public, human-reviewed teaching material. No learner data in this file.
+// Public teaching material. No learner data in this file.
 Object.assign(copy, {
   outline: '6 видео  /  6 уроков  /  6 задач CTF|6 бейнесабақ  /  6 сабақ  /  6 CTF тапсырмасы|6 videos  /  6 lessons  /  6 CTF challenges',
-  categories: 'Категории|Санаттар|Topics',
+  categories: 'Основы|Негіздер|Basics',
   films: 'Видеоуроки|Бейнесабақтар|Video lessons',
   video: 'Видео|Бейне|Video',
   watch: 'Смотреть видео|Бейнені көру|Watch video',
@@ -14,34 +14,12 @@ Object.assign(copy, {
   aboutProject: 'CyberLearn KZ помогает студентам на своём языке разобрать ситуации, с которыми они сталкиваются каждый день. Здесь можно ошибиться, прочитать объяснение и попробовать снова.|CyberLearn KZ студенттерге күнделікті жағдайларды өз тілінде талдауға көмектеседі. Қателессең, түсіндірмені оқып, қайта байқап көр.|CyberLearn KZ helps students practise everyday situations in their own language. You can make mistakes, read the explanation and try again.',
   tip: 'На каждый день|Күнделікті кеңес|Everyday tip',
   authorLine: 'Автор и разработчик|Авторы әрі әзірлеушісі|Creator and developer',
-  board: 'Топ выпускников|Үздік түлектер|Graduate rankings',
-  rules: 'В таблице лучший результат каждого участника. За каждый верный ответ даётся балл. При равном счёте место общее. Участники указывают результаты сами.|Кестеде әр қатысушының үздік нәтижесі көрсетіледі. Дұрыс жауапқа бір ұпай беріледі. Ұпайы теңдер бір орынды бөліседі. Нәтижені қатысушылар өздері жариялайды.|Each participant’s best score counts. Each correct answer earns one point and ties share a place. Scores are self-reported.',
-  noScores: 'Пока никто не опубликовал результат. Здесь появятся ники выпускников и их баллы.|Әлі ешкім нәтиже жарияламады. Мұнда түлектердің аттары мен ұпайлары көрсетіледі.|No scores have been posted yet. Graduate usernames and scores will appear here.',
   loading: 'Загружаем результаты с GitHub…|GitHub нәтижелері жүктелуде…|Loading scores from GitHub…',
-  unavailable: 'Не удалось загрузить рейтинг. Попробуй позже. Курс и тест по-прежнему доступны.|Кесте жүктелмеді. Кейінірек қайтала. Курс пен тест қолжетімді.|Could not load the rankings. Try again later. The course and quiz still work.',
   refresh: 'Обновить|Жаңарту|Refresh',
   partial: 'Показаны результаты из последних 500 открытых записей.|Соңғы 500 ашық жазбаның нәтижелері көрсетілді.|Showing results from the latest 500 open entries.',
-  final: 'Итоговый тест|Қорытынды тест|Final quiz',
-  toFinish: 'Заверши 6 уроков и 6 заданий CTF. Затем проверь себя в шести новых ситуациях.|6 сабақ пен 6 CTF тапсырмасын аяқта. Кейін алты жаңа жағдайда біліміңді тексер.|Finish all 6 lessons and 6 CTF challenges. Then test yourself on six new situations.',
-  doneIntro: 'Курс пройден. В тесте шесть ситуаций из жизни. После каждой получишь разбор.|Курсты аяқтадың. Тестте күнделікті өмірден алты жағдай бар. Әр жауаптан соң түсіндірме беріледі.|Course complete. Try six everyday scenarios with feedback after each answer.',
-  take: 'Начать тест|Тестті бастау|Take quiz',
-  again: 'Пройти ещё раз|Қайталау|Try again',
-  questionNo: 'Вопрос|Сұрақ|Question',
-  result: 'Твой результат|Нәтижең|Your score',
-  best: 'Лучший результат|Үздік нәтиже|Your best',
-  explain: 'Обрати внимание|Ескер|Good to know',
-  viewResult: 'Узнать результат|Нәтижені көру|See result',
-  focusTopics: 'Стоит повторить|Қайталауға тұрарлық тақырыптар|Topics to revisit',
-  perfect: 'Все шесть ситуаций разобраны верно!|Алты жағдайды да дұрыс шештің!|You handled all six situations correctly!',
-  joinTop: 'Как попасть в топ|Кестеге қалай кіремін?|Join the rankings',
-  consent: 'Участие добровольное. В черновике будут результат и текст согласия. Если опубликуешь его на GitHub, твой ник и балл станут общедоступны. Закрой запись Issue, чтобы убрать её из рейтинга. На GitHub запись останется видна.|Қатысу ерікті. Жазбада нәтижең мен келісім мәтіні болады. Оны GitHub-та жарияласаң, лақап атың мен ұпайыңды бәрі көреді. Кестеден алып тастау үшін Issue жазбасын жап. Ол GitHub-та көріне береді.|Participation is optional. The draft includes your score and consent text. Posting on GitHub makes your username and score public. Close the issue to remove that entry from the rankings. It will still be visible on GitHub.',
-  post: 'Открыть черновик на GitHub ↗|GitHub-та ашу ↗|Open draft on GitHub ↗',
-  publishHelp: 'Проверь черновик, нажми Create на GitHub и обнови таблицу. Не добавляй личные данные.|Мәтінді тексеріп, GitHub-та Create батырмасын бас та, кестені жаңарт. Жеке деректерді қоспа.|Check the draft, choose Create on GitHub, then refresh the rankings. Leave out personal details.',
-  finalTop: 'Тест и рейтинг|Тест және рейтинг|Quiz and rankings',
   ranks: 'Место|Орын|Rank',
   player: 'Участник|Қатысушы|Participant',
   points: 'Баллы|Ұпай|Score',
-  showAll: 'Все выпускники|Барлық түлектер|All graduates',
   videoDone: 'Просмотрено|Көрілді|Watched',
   postText: 'Я прошёл курс и хочу показать свой ник GitHub и балл в открытом рейтинге.|Курсты аяқтадым. GitHub-тағы атым мен ұпайымды ашық кестеде көрсеткім келеді.|I completed the course and choose to show my GitHub username and score in the public rankings.'
 })
@@ -55,41 +33,46 @@ const everyday = [
   'Перед публикацией фото проверь геоданные и фон. Адрес может быть виден даже в отражении окна.|Фото жариялар алдында геодеректі және артқы көріністі тексер. Мекенжай терезе шағылысында да көрінуі мүмкін.|Check photo location data and the background before posting. An address might even appear in a reflection.'
 ]
 
-// Each entry holds a prompt, three choices, the correct index and a rationale.
-const quiz = [
-  [
-    'В чате от имени деканата пишут, что расписание изменилось. Ссылка ведёт на незнакомый сайт. Где проверить?|Чатта деканат атынан кесте өзгерді деп жазды. Сілтеме бейтаныс сайтқа апарады. Қайдан тексересің?|A message claiming to be from the dean links to an unfamiliar site for timetable changes. Where do you check?',
-    'На этой странице в режиме инкогнито|Осы бетте жасырын режимде|On the linked page in incognito mode',
-    'В привычном приложении вуза|Университеттің таныс қолданбасында|In the university app you already use',
-    'У отправителя по номеру из сообщения|Хабарламадағы нөмір арқылы жіберушіден|By calling the number in the message', 1,
-    'Проверяй через канал, который знал до сообщения. Режим инкогнито не проверяет сайт.|Хабарға дейін таныс болған арнаны пайдалан. Жасырын режим сайтты тексермейді.|Use a channel you trusted before the message. Incognito mode does not verify websites.'
-  ], [
-    'Знакомый просит продиктовать одноразовый код, который пришёл тебе. Как поступить?|Танысың саған келген бір реттік кодты сұрайды. Не істейсің?|A friend asks for the one-time code that just arrived on your phone. What do you do?',
-    'Не сообщать код и связаться со знакомым отдельно|Кодты айтпай, танысыма бөлек хабарласамын|Keep the code private and contact the friend separately',
-    'Продиктовать код по телефону|Телефонмен айтып беремін|Read it out by phone',
-    'Отправить исчезающим сообщением|Өшетін хабарлама жіберемін|Send a disappearing message', 0,
-    'Кода может хватить для входа в твой аккаунт, даже если сообщение потом исчезнет.|Хабарлама өшсе де, код аккаунтыңа кіруге жеткілікті болуы мүмкін.|The code may grant access to your account even if the message disappears.'
-  ], [
-    'У магазина есть HTTPS, но в адресе лишняя буква. Можно вводить данные карты?|Дүкенде HTTPS бар, бірақ мекенжайда артық әріп тұр. Карта деректерін енгізуге бола ма?|A shop uses HTTPS, but its address has an extra letter. Is it safe to enter card details?',
-    'Да, если есть HTTPS|Иә, HTTPS болса|Yes, if it uses HTTPS',
-    'Да, если логотип знакомый|Иә, логотип таныс болса|Yes, if the logo looks familiar',
-    'Остановиться и сверить адрес магазина|Тоқтап, дүкен мекенжайын тексеру керек|Stop and verify the shop address', 2,
-    'Соединение может быть зашифровано и с чужим сайтом. Проверь адрес отдельно.|Бөгде сайтпен байланыс та шифрлануы мүмкін. Мекенжайды бөлек тексер.|An impostor site can also use encryption. Verify the address independently.'
-  ], [
-    'Другу нужно только прочитать отчёт. Как открыть его одному человеку?|Досыңа есепті тек оқу керек. Оған ғана қалай рұқсат бересің?|A friend only needs to read your report. How do you share it with just that person?',
-    'Разрешить просмотр всем по ссылке|Сілтемесі бар кез келген адамға оқу құқығын беру|Let anyone with the link view it',
-    'Разрешить просмотр его аккаунту, ограничить ссылку|Оның аккаунтына оқу құқығын беріп, сілтемені шектеу|Give their account viewer access and restrict the link',
-    'Назначить его редактором|Оны редактор ету|Make them an editor', 1,
-    'Для чтения достаточно доступа на просмотр. Проверь и роль, и круг получателей.|Оқу үшін қарау құқығы жеткілікті. Рөлді де, алушыларды да тексер.|Viewer access is enough. Check both the role and who can open it.'
-  ], [
-    'Текст удалён в 16:00. Копия 15:40 прошла проверку, 15:55 повреждена, 16:10 уже без текста. Что выбрать?|Мәтін сағат 16:00-де өшті. 15:40 көшірмесі тексерілген, 15:55 бүлінген, 16:10 мәтінсіз. Қайсысын таңдайсың?|Text was lost at 16:00. The 15:40 copy passed a test, 15:55 is damaged, and 16:10 has no text. Which copy do you use?',
-    '16:10|16:10|16:10', '15:55|15:55|15:55', '15:40|15:40|15:40', 2,
-    'Последняя исправная копия до удаления сделана в 15:40. Восстанови её отдельно.|Өшіруге дейінгі соңғы жарамды көшірме сағат 15:40-та жасалған. Бөлек қалтаға қалпына келтір.|15:40 is the last working copy before deletion. Restore it separately.'
-  ], [
-    'В фото нет полей GPS, но на экране в кадре видно домашний адрес. Что сделать до публикации?|Фотода GPS жоқ, бірақ кадрдағы экраннан үй мекенжайы көрінеді. Жариялар алдында не істейсің?|A photo has no GPS fields but a screen in the shot shows a home address. What do you do before posting?',
-    'Обрезать кадр и проверить итоговую копию|Суретті қиып, соңғы көшірмені тексеру|Crop it out and inspect the final copy',
-    'Переименовать файл|Файлдың атауын өзгерту|Rename the file',
-    'Опубликовать сразу|Бірден жариялау|Post it right away', 0,
-    'Проверяй и изображение, и сведения о файле. Удаление GPS не меняет то, что видно в кадре.|Суретті де, файл мәліметін де тексер. GPS өшсе де, кадрдағы көрініс өзгермейді.|Check both the picture and file details. Removing GPS data leaves visible details intact.'
-  ]
-]
+Object.assign(copy, {
+  tracks: 'Категории|Санаттар|Categories',
+  tasks: 'Все задачи|Барлық есеп|All challenges',
+  arenaTitle: 'Тренажёр CTF|CTF жаттықтырғышы|CTF practice',
+  arenaSummary: 'Выбери категорию и найди флаг KZ{...}. В каждой задаче есть подсказка и пошаговый разбор.|Санатты таңдап, KZ{...} жалаушасын тап. Әр есепте көмек пен қадамдық түсіндірме бар.|Pick a category and find the KZ{...} flag. Every challenge includes a hint and a walkthrough.',
+  arenaOutline: '6 категорий  /  18 задач  /  3 уровня|6 санат  /  18 есеп  /  3 деңгей|6 categories  /  18 challenges  /  3 levels',
+  play: 'Решить задачу|Есеп шығару|Try a challenge',
+  own: 'Твой счёт|Сенің ұпайың|Your score',
+  solved: 'Решено|Шешілді|Solved',
+  novice: 'Лёгкая|Жеңіл|Easy',
+  normal: 'Средняя|Орташа|Medium',
+  advanced: 'Сложная|Күрделі|Hard',
+  unsolved: 'Только нерешённые|Тек шешілмегендер|Unsolved only',
+  allLevels: 'Все уровни|Барлық деңгей|All levels',
+  noTasks: 'Все задачи этого уровня решены. Измени фильтр, чтобы повторить их.|Бұл деңгейдің барлық есебі шешілді. Қайталау үшін сүзгіні өзгерт.|You have solved every matching challenge. Change the filter to review them.',
+  enter: 'Открыть задачи|Есептерді ашу|See challenges',
+  how: 'Пошаговый разбор|Қадамдық түсіндірме|Walkthrough',
+  howBefore: 'Показать разбор с ответом|Жауабы бар шешімді көрсету|Reveal solution and answer',
+  ctfDone: 'Все 18 задач решены|18 есептің бәрі шешілді|All 18 challenges solved',
+  trackDone: 'Категория пройдена|Санат аяқталды|Category complete',
+  tryFlag: 'Введи ответ отдельно или в формате KZ{...}.|Жауапты жеке немесе KZ{...} түрінде енгіз.|Enter just the answer or use KZ{...}.',
+  wrongFlag: 'Флаг не подошёл. Попробуй подсказку.|Жалауша дұрыс емес. Көмекті ашып көр.|That flag did not match. Try the hint.',
+  duplicate: 'Баллы уже начислены|Ұпай берілді|Points already awarded',
+  digest: 'Вычислить хеши|Хештерді есептеу|Compute hashes',
+  verify: 'Проверить подписи|Қолтаңбаларды тексеру|Verify signatures',
+  mask: 'Наложить трафарет|Трафаретті қою|Apply stencil',
+  sampleResult: 'Готовый пример для этого браузера|Осы браузерге дайын мысал|Precomputed example for this browser',
+  board: 'Общий топ CTF|Жалпы CTF рейтингі|CTF leaderboard',
+  estimate: 'Твоё место по баллам|Ұпай бойынша орның|Your rank by score',
+  rules: 'По 100, 200 или 300 баллов за задачу. Повторное решение баллов не даёт. При равном счёте место общее.|Әр есепке 100, 200 немесе 300 ұпай. Қайта шешсең ұпай қосылмайды. Ұпайы теңдердің орны бірдей.|Earn 100, 200 or 300 points per challenge. Repeats earn no extra points. Ties share a rank.',
+  localOnly: 'Счёт обновляется автоматически в этом браузере. Место рассчитано относительно опубликованных результатов.|Ұпай осы браузерде автоматты түрде жаңарады. Орның жарияланған нәтижелер бойынша есептеледі.|Your score updates automatically in this browser. Your position is relative to published results.',
+  noScores: 'Пока никто не поделился результатом CTF.|Әлі ешкім CTF нәтижесін жариялаған жоқ.|No CTF scores have been shared yet.',
+  showAll: 'Все участники|Барлық қатысушы|All players',
+  legacy: 'Архив мини-курса|Шағын курс мұрағаты|Course archive',
+  unavailable: 'Не удалось загрузить топ. Задачи и личный счёт доступны.|Рейтинг жүктелмеді. Есептер мен жеке ұпай қолжетімді.|Rankings unavailable. You can still practise and earn points.',
+  consent: 'По желанию можно опубликовать ник GitHub, баллы и список решённых задач. Ответы не передаются. Закрытие Issue убирает запись из таблицы, сама запись остаётся на GitHub.|Қаласаң GitHub атыңды, ұпайыңды және шешкен есептер тізімін жариялай аласың. Жауаптар жіберілмейді. Issue жабылса, жазба кестеден жойылады, GitHub-та қалады.|Optionally publish your GitHub username, score and solved IDs. No answers are shared. Closing the issue removes the entry from the board, but it stays on GitHub.',
+  shareCtf: 'Поделиться|Бөлісу|Share',
+  publish: 'Опубликовать результат|Нәтижені жариялау|Publish score',
+  post: 'Поделиться через GitHub ↗|GitHub арқылы бөлісу ↗|Share via GitHub ↗',
+  publishHelp: 'Открой черновик и нажми Create на GitHub. Здесь появится лучший опубликованный результат.|Жобаны ашып, GitHub-та Create батырмасын бас. Ең жақсы жарияланған нәтиже көрінеді.|Open the draft and click Create on GitHub. The best published score counts.',
+  boardNote: 'Участники сами публикуют результаты. Таблица обновляется при открытии.|Нәтижені қатысушылар өздері жариялайды. Кесте ашылғанда жаңарады.|Results are self-reported. The board refreshes when opened.',
+  ctfConsent: 'Хочу показать свой ник GitHub и результат CTF в открытом рейтинге.|GitHub-тағы атым мен CTF нәтижемді ашық кестеде көрсеткім келеді.|I choose to show my GitHub username and CTF score in the public rankings.'
+})

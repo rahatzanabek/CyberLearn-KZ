@@ -375,7 +375,7 @@ video { width: 100%; display: block; background: #000; aspect-ratio: 1000 / 562;
 .script { margin-top: 15px; }
 .script ol { padding-left: 26px; }
 .script li { padding-left: 4px; margin: 10px 0; }
-.script li::marker, aside b, .exam b { color: var(--gold); }
+.script li::marker, aside b, .personal-score b { color: var(--gold); }
 aside {
   background: #252015;
   border-left: 3px solid var(--gold);
@@ -413,10 +413,10 @@ aside p { margin: 4px 0 0; color: #f1ece2; }
 #finish button:hover { border-color: var(--gold); }
 #cards.leaderboard { grid-template-columns: 2fr 3fr; align-items: start; }
 .panel { padding: clamp(17px, 2.4vw, 30px); }
-.panel h2, .exam .primary { margin: 0; }
-.exam h2 { margin-top: 12px; }
-.exam { background: var(--warm-panel); }
-.exam .primary { display: block; width: 100%; margin-top: 16px; }
+.panel h2, .personal-score .primary { margin: 0; }
+.personal-score h2 { margin-top: 12px; }
+.personal-score { background: var(--warm-panel); }
+.personal-score .primary { display: block; width: 100%; margin-top: 16px; }
 .publish { margin-top: 18px; border-top: 1px solid var(--control-border); padding-top: 18px; }
 .publish p { font-size: 14px; }
 .board-heading { justify-content: space-between; }
@@ -431,8 +431,6 @@ aside p { margin: 4px 0 0; color: #f1ece2; }
 .rank-1 { color: var(--gold); }
 .rank-2 { color: #dadada; }
 .rank-3 { color: #e5af7a; }
-#answers .correct-answer { border-color: var(--gold); color: var(--pale); background: #302512; }
-.prompt { font-size: 17px; color: var(--text); }
 
 @media (prefers-reduced-motion: no-preference) {
   button, a, select, .subject, .preview svg {
@@ -494,4 +492,92 @@ aside p { margin: 4px 0 0; color: #f1ece2; }
   header strong { font-size: 15px; }
   header img { width: 20px; }
   #author { font-size: 12px; }
+}
+
+/* CTF catalog and exercise bench */
+.discipline { cursor: pointer; }
+.discipline .preview { min-height: 96px; }
+.discipline .preview small { font-size: 12px; letter-spacing: 1.1px; }
+.discipline .details { padding: 16px 20px 0; }
+.discipline .details p { margin: 7px 0 15px; }
+.discipline:hover .preview, .discipline:focus-visible .preview { background-color: #3a301e; }
+.track-foot {
+  margin: 0 20px 18px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 12px 6px;
+}
+.track-foot span { color: var(--secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
+.track-foot b { color: var(--gold); text-align: right; font-size: 14px; }
+.segments { display: flex; gap: 5px; grid-column: 1 / -1; }
+.segments i { border-radius: 3px; height: 4px; flex: 1; background: #3b372f; }
+.segments i.lit { background: var(--gold-fill); }
+#track-bar, .track-title, .filters, .filters label, .difficulty, .flag-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+#track-bar { margin: 0 0 18px; flex-wrap: wrap; }
+.track-title { margin-right: auto; flex-wrap: wrap; gap: 4px 14px; }
+.track-title h2 { margin: 0; }
+.track-title em { font-size: 14px; font-weight: 600; }
+#all-tracks { border-right: 1px solid var(--border); padding-right: 12px; }
+.filters { flex-wrap: wrap; }
+.filters label, .filters select { font-size: 14px; }
+.filters label { cursor: pointer; color: var(--secondary); gap: 6px; min-height: 40px; }
+.filters input { height: 17px; width: 17px; margin: 0; }
+.challenge p { font: 13px/1.45 Consolas, monospace; letter-spacing: .04em; }
+.challenge h2 { margin-top: 14px; }
+.difficulty { width: 100%; font-size: 14px; gap: 8px; }
+.difficulty b { margin-left: auto; }
+.bars { display: flex; align-items: flex-end; gap: 2px; }
+.bars i { width: 4px; height: 6px; border-radius: 1px; background: currentColor; }
+.bars i:nth-child(2) { height: 10px; }
+.bars i:last-child { height: 15px; }
+.bars-1 i:not(:first-child), .bars-2 i:last-child { opacity: .25; }
+#cards .empty, .group-title { grid-column: 1 / -1; }
+.group-title { margin: 0; font-size: 19px; }
+#exercise details, #legacy { border-top: 1px solid var(--border); padding: 12px 0; }
+#exercise details p { margin-bottom: 0; }
+#exercise form { border-top: 1px solid var(--border); padding-top: 14px; }
+#exercise label { color: var(--secondary); font-size: 14px; }
+.flag-row { margin-top: 10px; gap: 8px; }
+#exercise #flag { margin: 0; min-width: 0; flex: 1; font-family: Consolas, monospace; }
+#exercise .flag-row button { width: auto; padding: 14px 18px; margin: 0; }
+#exercise ol { padding-left: 22px; }
+#exercise li { margin: 8px 0; padding-left: 2px; }
+#exercise li::marker { color: var(--gold); font-weight: 600; }
+#exercise code { display: inline-block; color: var(--pale); padding: 6px 12px; border-radius: 7px; background: #2a2419; }
+#inspect { margin: 0 0 14px; color: var(--pale); text-align: center; }
+#legacy { margin-top: 20px; }
+#legacy li { color: var(--secondary); }
+.personal-score h2 { margin-bottom: 8px; }
+article small { display: inline-block; max-width: calc(100% - 48px); }
+article h2 { padding-right: 32px; }
+article pre { overflow-x: auto; white-space: pre; }
+article pre.digest, article #evidence { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 780px) {
+  #cards.challenge-grid { gap: 12px; }
+  .challenge.card { padding: 19px; }
+  .challenge.card p { margin: 0 0 18px; }
+  .challenge h2 { margin-top: 8px; }
+  .filters { width: 100%; gap: 8px 16px; }
+  #track-bar { gap: 6px 12px; }
+  #track-bar .track-title h2 { font-size: 20px; }
+}
+@media (max-width: 490px) {
+  article pre { font-size: clamp(10.5px, 3.05vw, 14px); white-space: pre; }
+  #exercise .flag-row button { padding: 14px 12px; font-size: 14px; }
+  .track-title { gap: 6px; }
+  .track-title em { font-size: 13px; }
+  .track-foot b { font-size: 13px; }
+  .discipline .preview small { font-size: 11px; letter-spacing: .5px; }
+  .filters label, .filters select { font-size: 13px; }
+  #intro p { font-size: 15px; }
+  .details h2 { font-size: 20px; }
+}
+@media (max-width: 360px) {
+  .flag-row { display: grid; }
+  #exercise .flag-row button { width: 100%; }
 }

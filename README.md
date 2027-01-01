@@ -2,9 +2,9 @@
 
 **English** · [Қазақша](README.kk.md) · [Русский](README.ru.md)
 
-CyberLearn KZ is a free, offline course for practising everyday cybersecurity skills in Kazakh, Russian and English.
+Practise cybersecurity in English, Kazakh or Russian. Solve 18 CTF challenges or start with the separate 12-activity course. Both work offline after download.
 
-[**Start the course**](https://rahatzanabek.github.io/CyberLearn-KZ/) · [Try lesson 4](https://rahatzanabek.github.io/CyberLearn-KZ/#lesson-4)
+[Categories](https://rahatzanabek.github.io/CyberLearn-KZ/#tracks) · [All challenges](https://rahatzanabek.github.io/CyberLearn-KZ/#tasks) · [Crypto](https://rahatzanabek.github.io/CyberLearn-KZ/#crypto) · [Web](https://rahatzanabek.github.io/CyberLearn-KZ/#web) · [PWN](https://rahatzanabek.github.io/CyberLearn-KZ/#pwn) · [Stego](https://rahatzanabek.github.io/CyberLearn-KZ/#stego) · [Forensics](https://rahatzanabek.github.io/CyberLearn-KZ/#forensics) · [OSINT](https://rahatzanabek.github.io/CyberLearn-KZ/#osint)
 
 ## Who uses this and why it matters
 
@@ -14,11 +14,11 @@ CyberLearn KZ is designed for students taking their first cybersecurity class. A
 
 1. Download the ZIP from **Code → Download ZIP** on GitHub and extract it.
 2. Open `index.html` in your browser. If you use VS Code with Live Server, open the folder and choose **Open with Live Server** on `index.html`.
-3. Select **EN** at the top and choose **Start course**. After the first three lessons, try **CTF practice**. Enter each flag in the format `KZ{...}`, including the braces.
+3. Select **EN** and open a category. Each has three levels. Enter a short answer or a flag such as `KZ{...}`. Use a hint or open the walkthrough to see the reasoning and answer.
 
 No build step or package installation is required to run the course.
 
-## Course outline
+## Basics · mini-course
 
 | Lesson | Practice activity | What to look for |
 | --- | --- | --- |
@@ -31,13 +31,15 @@ No build step or package installation is required to run the course.
 
 The course awards six badges. The examples are fictional and the answers are visible in the source code. Use the exercises for self-study.
 
-## Watch, practise and compare
+## Videos and CTF scores
 
-[Topics](https://rahatzanabek.github.io/CyberLearn-KZ/#topics) · [Video lessons](https://rahatzanabek.github.io/CyberLearn-KZ/#videos) · [Final quiz and rankings](https://rahatzanabek.github.io/CyberLearn-KZ/#top) · [About](https://rahatzanabek.github.io/CyberLearn-KZ/#author)
+[Basics](https://rahatzanabek.github.io/CyberLearn-KZ/#topics) · [Video lessons](https://rahatzanabek.github.io/CyberLearn-KZ/#videos) · [CTF leaderboard](https://rahatzanabek.github.io/CyberLearn-KZ/#top) · [About](https://rahatzanabek.github.io/CyberLearn-KZ/#author)
 
-Each topic links a 28-second video, a lesson and a CTF challenge. The videos contain on-screen captions and have a transcript. If a local voice for your language is available, you can turn on narration. You can watch offline with the downloaded folder. Video playback is optional.
+Each Basics topic links a 28-second video, a lesson and a CTF challenge. The videos contain on-screen captions and have a transcript. If a local voice for your language is available, you can turn on narration. You can watch offline with the downloaded folder. Video playback is optional.
 
-After 12/12, answer six new questions and revisit the videos for missed topics. The best score and watched videos stay in the same browser. Only the rankings need an internet connection to read public GitHub issues. Joining is optional. Opening a draft sends the score and consent text to GitHub in a URL. Review it and post it unchanged to display your GitHub username and score publicly. Refresh the rankings. Close the issue to hide that entry from the table. The issue itself remains public. Self-reported scores are for practice, with one best score per account and shared ranks for ties.
+Your first correct answer earns 100, 200 or 300 XP depending on the level. You can earn 600 XP and a badge in each category, up to 3,600 XP in total. Repeated answers earn no extra points. You can see your score immediately without a final quiz.
+
+Open **Top** online to compare your score with public results. To join, open the GitHub draft, review it and create the issue unchanged. The link sends GitHub your consent, score and solved challenge IDs. Your GitHub name and the issue will be public. Share again to update your score. The board shows the best open submission per account and gives equal scores the same rank. Closing the issue removes that entry from the board, but the issue stays public. Results are self-reported. Earlier quiz entries appear in a separate archive.
 
 ## Progress and privacy
 
@@ -49,7 +51,7 @@ Choose **Give feedback** inside any activity or **Course feedback** at the botto
 
 [**@rahatzanabek**](https://github.com/rahatzanabek) is the project contact. Open **Issues → New issue** in this repository to report a problem. Include the language, activity name, expected result and what you saw. Use fictional examples and leave out private information.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for project files and tests. The interface and exercises are in [content.js](content.js).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for project files and tests. See [challenges.js](challenges.js) for CTF and [content.js](content.js) for Basics.
 
 ## Further reading
 

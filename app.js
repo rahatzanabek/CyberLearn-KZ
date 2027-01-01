@@ -6,7 +6,7 @@ const languages = ['ru', 'kk', 'en']
 const storageKey = 'cyberlearn-kz-v1'
 const site = 'https://rahatzanabek.github.io/CyberLearn-KZ/'
 const repo = 'https://github.com/rahatzanabek/CyberLearn-KZ'
-const sectionNames = ['lessons', 'practice', 'badges', 'categories', 'films', 'top']
+const sectionNames = ['lessons', 'practice', 'badges', 'categories', 'films', 'top', 'tracks', 'tasks']
 
 // A course round has three lessons followed by three labs. IDs 0–5 are the
 // original activities, including the original labs at IDs 3, 4 and 5.
@@ -27,13 +27,16 @@ function readProgress() {
   try {
     const state = JSON.parse(localStorage.getItem(storageKey))
     if (Number.isInteger(state?.lang) && languages[state.lang]) lang = state.lang
+    if (Array.isArray(state?.solved)) {
+      for (const item of challenges) if (state.solved.includes(item.slug)) solved.add(item.slug)
+    }
     if (Array.isArray(state?.watched)) {
       for (const i of state.watched) if (Number.isInteger(i) && videos[i]) watched.add(i)
     }
     if (Array.isArray(state?.done)) {
       for (const id of state.done) if (byId.has(id)) done.add(id)
     }
-    if (done.size === activities.length && Number.isInteger(state?.best) && state.best >= 0 && state.best <= quiz.length) {
+    if (done.size === activities.length && Number.isInteger(state?.best) && state.best >= 0 && state.best <= 6) {
       best = state.best
     }
   } catch {
@@ -43,7 +46,8 @@ function readProgress() {
 
 function saveProgress() {
   try {
-    localStorage.setItem(storageKey, JSON.stringify({ lang, done: [...done], best: best ?? undefined, watched: watched.size ? [...watched] : undefined }))
+    localStorage.setItem(storageKey, JSON.stringify({ lang, done: [...done], solved: solved.size ? [...solved] : undefined,
+      best: best ?? undefined, watched: watched.size ? [...watched] : undefined }))
     saved = true
   } catch {
     saved = false
@@ -54,7 +58,7 @@ const translate = line => line.split('|')[lang]
 const t = key => translate(copy[key])
 const nextTask = () => activities.find(item => !done.has(item.id))
 const number = n => String(n + 1).padStart(2, '0')
-const label = item => (item.tab ? 'CTF' : t('lesson')) + ' / ' + number(item.index)
+const label = item => item.track ? translate(trackOf(item).name) + ' / ' + number(item.level - 1) : (item.tab ? 'CTF' : t('lesson')) + ' / ' + number(item.index)
 const taskUrl = item => item ? site + '#' + item.slug : site
 
 function achievements() {
@@ -70,19 +74,28 @@ function achievements() {
 }
 
 readProgress()
-let tab = done.size ? (nextTask()?.tab ?? 2) : 3
+let tab = 6
+const isArena = () => tab >= 5 || tab === 2
+const afterArena = () => solved.size === challenges.length && tab !== 5 ? 5 : 6
+const arenaNext = () => pending(listed())
 
 function render() {
   const next = nextTask()
+  const arena = isArena()
+  const active = arena ? arenaNext() : next
+  const title = t(arena ? 'arenaTitle' : 'title')
   document.documentElement.lang = languages[lang]
-  document.title = 'CyberLearn KZ — ' + t('title')
+  document.title = 'CyberLearn KZ — ' + (activeTrack ? translate(activeTrack.name) + ' · ' : '') + title
   $('select').selectedIndex = lang
   $('#author').textContent = t('author')
-  $('#outline').textContent = t('outline')
-  $('#intro h1').textContent = t('title')
-  $('#intro p').textContent = t('summary')
-  $('#start').textContent = t(!next ? 'badges' : done.size ? 'resume' : 'start') + '  →'
-  $('#share').textContent = t('share')
+  $('#outline').textContent = t(arena ? 'arenaOutline' : 'outline')
+  $('#intro h1').textContent = title
+  $('#intro p').textContent = t(arena ? 'arenaSummary' : 'summary')
+  const action = arena
+    ? active ? (solved.size ? 'resume' : 'play') : sectionNames[afterArena()]
+    : !next ? 'badges' : done.size ? 'resume' : 'start'
+  $('#start').textContent = t(action) + '  →'
+  $('#share').textContent = t(arena ? 'shareCtf' : 'share')
   $('#share-status').textContent = ''
   document.querySelectorAll('nav button').forEach((button, index) => {
     const i = Number(button.dataset.tab ?? index)
@@ -90,56 +103,58 @@ function render() {
     button.setAttribute('aria-pressed', String(i === tab))
     button.classList.toggle('active', i === tab)
   })
-  $('#score span').textContent = t(next ? 'completed' : 'complete') + ' · ' + done.size + ' / ' + activities.length
-  $('progress').max = activities.length
-  $('progress').value = done.size
+  $('#score span').textContent = arena ? solved.size + ' / ' + challenges.length + ' · ' + scoreFor(solved) + ' XP'
+    : t(next ? 'completed' : 'complete') + ' · ' + done.size + ' / ' + activities.length
+  $('progress').max = arena ? challenges.length : activities.length
+  $('progress').value = arena ? solved.size : done.size
   $('#storage').textContent = t(saved ? 'saved' : 'session')
   $('#source').textContent = t('credits') + ' ↗'
   $('#comment').textContent = t('general')
   const finish = $('#finish')
-  finish.hidden = !!next || tab === 5
+  finish.hidden = tab === 5 || (arena ? solved.size !== challenges.length : !!next)
   if (!finish.hidden) {
-    finish.innerHTML = '<b>✓ ' + t('complete') + '</b><button>' + t('finalTop') + ' →</button>'
-    $('#finish button').onclick = () => switchTab(5)
+    finish.innerHTML = '<b>✓ ' + t(arena ? 'ctfDone' : 'complete') + '</b><button>' + t(arena ? 'top' : 'tracks') + ' →</button>'
+    $('#finish button').onclick = () => navigate(arena ? 5 : 6)
   }
   renderCards(next)
 }
 
 function renderCards(next) {
-  const isBadge = tab === 2
   const cards = $('#cards')
   cards.replaceChildren()
+  $('#track-bar').hidden = true
+  $('#track-bar').replaceChildren()
+  if (tab === 6 || tab === 7) return renderArena(cards)
   cards.className = ['','', '', 'topics', 'gallery', 'leaderboard'][tab]
   if (tab === 3 || tab === 4) return renderTopics(cards, tab === 4, next)
   if (tab === 5) return renderTop(cards)
-  const list = isBadge ? achievements() : activities.filter(item => item.tab === tab)
-  list.forEach((item, index) => {
-    const finished = isBadge ? item[1] : done.has(item.id)
-    const highlight = !isBadge && item === next
-    const title = isBadge ? t(item[0]) : translate(item.rows[0])
-    const summary = isBadge ? t(item[0] + 'Description') : translate(item.rows[1])
-    const status = isBadge ? t(finished ? 'earned' : 'locked') : t(finished ? 'review' : 'open') + ' →'
-    const tag = isBadge ? t('badge') + ' / ' + number(index) : label(item)
-    const card = document.createElement(isBadge ? 'div' : 'button')
-    card.className = 'card' + (highlight ? ' up-next' : '') + (finished ? ' finished' : '')
+  function addBadge(tag, title, summary, finished) {
+    const card = document.createElement('div')
+    card.className = 'card' + (finished ? ' finished' : '')
     card.innerHTML = `
-      <span class="label">
-        <small>${tag}</small>
-        ${highlight ? '<em>' + t('nextUp') + '</em>' : ''}
-      </span>
+      <small>${tag}</small>
       <h2>${title}</h2><p>${summary}</p>
-      <span>${finished ? '✓ ' : ''}${status}</span>`
-    if (!isBadge) {
-      card.dataset.task = String(item.id)
-      card.onclick = () => openTask(item)
-    }
+      <span>${finished ? '✓ ' + t('earned') : t('locked')}</span>`
     cards.append(card)
+  }
+  tracks.forEach((track, i) => {
+    const list = inTrack(track)
+    const passed = list.filter(item => solved.has(item.slug))
+    addBadge('CTF / ' + number(i), translate(track.name),
+      passed.length + ' / ' + list.length + ' · ' + pointSum(passed) + ' / ' + pointSum(list) + ' XP',
+      passed.length === list.length)
+  })
+  const heading = document.createElement('h2')
+  heading.className = 'group-title'
+  heading.textContent = t('categories') + ' · ' + done.size + ' / ' + activities.length
+  cards.append(heading)
+  achievements().forEach(([key, earned], index) => {
+    addBadge(t('badge') + ' / ' + number(index), t(key), t(key + 'Description'), earned)
   })
 }
 
 function showBadges() {
-  tab = 2
-  render()
+  navigate(2)
   $('nav').scrollIntoView({ block: 'nearest' })
   $('nav .active').focus()
 }
@@ -229,10 +244,7 @@ function openTask(task) {
   stopMovie()
   const rows = task.rows.map(translate)
   const isLab = task.tab === 1
-  if (tab !== task.tab) {
-    tab = task.tab
-    render()
-  }
+  if (tab !== 3) navigate(3)
   $('article').innerHTML = `
     <small>${label(task)}</small>
     <h2 id="task-title">${rows[0]}</h2>
@@ -277,7 +289,7 @@ function openTask(task) {
     $('pre').textContent = task.data
     $('form').onsubmit = event => {
       event.preventDefault()
-      check($('input').value.trim().toUpperCase() === 'KZ{' + task.flag + '}')
+      check($('#exercise input').value.trim().toUpperCase() === 'KZ{' + task.flag + '}')
     }
   } else {
     area.innerHTML = '<b>' + rows[3] + '</b>' +
@@ -311,46 +323,76 @@ dialog.onclose = () => {
   $('#comment-text').value = ''
   $('#response').textContent = ''
   if (tab !== 2) {
-    const target = opener?.isConnected ? opener : $('[data-task="' + current?.id + '"]')
+    const target = opener?.isConnected ? opener : current?.track
+      ? $('[data-challenge="' + current.slug + '"]') || $('nav .active')
+      : $('[data-task="' + current?.id + '"]')
     target?.focus()
   }
   current = null
 }
 $('#start').onclick = () => {
+  if (isArena()) {
+    const item = arenaNext()
+    if (!item) return navigate(afterArena())
+    if (!activeTrack && tab !== 7) navigate(6, trackOf(item))
+    return openChallenge(item)
+  }
   const next = nextTask()
   if (next) openTask(next)
   else showBadges()
 }
-$('#share').onclick = () => copyText(site, $('#share-status'), 'linkCopied')
+$('#share').onclick = () => copyText(site + (tab === 6 && !activeTrack ? '' : sectionHash(tab, activeTrack)), $('#share-status'), 'linkCopied')
 $('#share-task').onclick = () => copyText(taskUrl(current), $('#link-status'), 'linkCopied')
 document.querySelectorAll('nav button').forEach((button, i) => {
-  button.onclick = () => switchTab(Number(button.dataset.tab ?? i))
+  button.onclick = () => navigate(Number(button.dataset.tab ?? i))
 })
 
-function switchTab(index) {
+const routes = { tracks: 6, tasks: 7, videos: 4, topics: 3, badges: 2, top: 5 }
+const sectionHash = (index, track) => '#' + (track?.key || Object.keys(routes).find(key => routes[key] === index))
+function switchTab(index, track = null) {
   tab = index
+  activeTrack = track
+  levelFilter = 0
+  onlyNew = false
   render()
 }
 
+function navigate(index, track = null) {
+  const hash = sectionHash(index, track)
+  switchTab(index, track)
+  if (location.hash !== hash && history.pushState) history.pushState(null, '', hash)
+  $('nav').scrollIntoView({ block: 'start' })
+}
+
 function followLink() {
-  const item = activities.find(task => '#' + task.slug === location.hash)
   const route = location.hash.slice(1)
+  const track = tracks.find(item => item.key === route)
+  const shared = challenges.find(item => item.slug === route)
+  const item = activities.find(task => task.slug === route)
   const movie = /^video-([1-6])$/.exec(route)
-  if (!item && !movie && !['videos', 'topics', 'top', 'author'].includes(route)) return
-  if (item) openTask(item)
-  else if (movie) openMovie(Number(movie[1]) - 1)
-  else if (route === 'author') showAuthor()
-  else {
+  if (track || Object.hasOwn(routes, route) || !route) {
     if (dialog.open) dialog.close()
-    switchTab({ videos: 4, topics: 3, top: 5 }[route])
-    $('nav').scrollIntoView({ block: 'start' })
+    switchTab(track || !route ? 6 : routes[route], track)
+    if (route) $('nav').scrollIntoView({ block: 'start' })
+    return
   }
-  // Consume a shared link once so that a later reload can resume the course.
-  if (location.protocol === 'https:' || location.protocol === 'http:') {
-    history.replaceState(null, '', location.pathname + location.search)
+  if (shared) {
+    switchTab(6, trackOf(shared))
+    openChallenge(shared)
+  } else if (item) {
+    switchTab(3)
+    openTask(item)
+  } else if (movie) {
+    switchTab(4)
+    openMovie(Number(movie[1]) - 1)
+  } else if (route === 'author') showAuthor()
+  else return
+  if (['https:', 'http:', 'file:'].includes(location.protocol)) {
+    const parent = shared ? '#' + shared.track : item ? '#topics' : movie ? '#videos' : ''
+    history.replaceState(null, '', parent || '#tracks')
   }
 }
 
 render()
-followLink()
+if (location.hash) followLink()
 window.addEventListener('hashchange', followLink)

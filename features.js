@@ -139,89 +139,35 @@ function openMovie(i) {
   $('#copy-video').onclick = () => copyText(movieUrl, $('#video-status'), 'linkCopied')
 }
 
-// Only the finished score can be shared. Individual answers stay in memory.
-function startQuiz() {
-  if (nextTask()) return
-  const missed = []
-  function ask(i) {
-    const question = quiz[i]
-    $('article').innerHTML = `
-      <small>${t('questionNo')} / ${i + 1} · ${quiz.length}</small>
-      <h2 id="task-title">${translate(videos[i][0])}</h2>
-      <p class="prompt">${translate(question[0])}</p>
-      <div id="answers"></div><div id="verdict" role="status"></div>`
-    prepareDialog(null)
-    const order = [0, 1, 2]
-    for (let j = order.length - 1; j > 0; --j) {
-      const k = Math.floor(Math.random() * (j + 1))
-      ;[order[j], order[k]] = [order[k], order[j]]
-    }
-    const buttons = []
-    let answered = false
-    for (const index of order) {
-      const button = document.createElement('button')
-      button.textContent = translate(question[1 + index])
-      buttons.push(button)
-      $('#answers').append(button)
-      button.onclick = () => {
-        if (answered) return
-        answered = true
-        const ok = index === question[4]
-        if (!ok) {
-          missed.push(i)
-          button.classList.add('incorrect')
-        }
-        buttons.forEach((b, n) => {
-          b.disabled = true
-          if (order[n] === question[4]) {
-            b.classList.add('correct-answer')
-            b.textContent = '✓ ' + b.textContent
-          }
-        })
-        const last = i === quiz.length - 1
-        $('#verdict').innerHTML = `<aside><b>${t(ok ? 'correct' : 'explain')}</b><p>${translate(question[5])}</p></aside>
-          <button class="primary" id="advance">${t(last ? 'viewResult' : 'next')} →</button>`
-        $('#advance').onclick = () => last ? summary() : ask(i + 1)
-        $('#advance').focus()
-      }
-    }
-  }
-  function summary() {
-    const score = quiz.length - missed.length
-    best = Math.max(best ?? 0, score)
-    saveProgress()
-    render()
-    $('article').innerHTML = `<small>${t('final')}</small>
-      <h2 id="task-title">${t('result')} · ${score} / 6</h2>
-      <p>${t(missed.length ? 'focusTopics' : 'perfect')}</p><div id="revisit"></div>
-      <button class="primary" id="return-top">${t('finalTop')} →</button>`
-    for (const i of missed) {
-      const link = document.createElement('button')
-      link.textContent = '▶ ' + translate(videos[i][0])
-      link.onclick = () => openMovie(i)
-      $('#revisit').append(link)
-    }
-    $('#return-top').onclick = () => {
-      dialog.close()
-      if (tab !== 5) switchTab(5)
-      $('nav').scrollIntoView({ block: 'start' })
-    }
-    prepareDialog(null)
-  }
-  ask(0)
-}
-
-// Joining is a separate action, never a side effect of completing the quiz.
-// A GitHub issue is public. Accept only a strict opt-in format, never free text.
+// A draft includes the solved IDs and automatic total, never the flags.
 function rankingDraft() {
-  if (nextTask() || best === null) return null
+  if (!solved.size) return null
+  const ids = challenges.filter(task => solved.has(task.slug)).map(task => task.slug)
   return repo + '/issues/new?' + new URLSearchParams({
-    title: '[CyberLearn KZ] 12/12 · ' + best + '/6',
-    body: t('postText') + '\n\nCyberLearn-KZ-Ranking-v1'
+    title: '[CyberLearn CTF] ' + scoreFor(solved) + ' XP',
+    body: t('ctfConsent') + '\n\nCyberLearn-KZ-CTF-v2\n' + ids.join(', ')
   })
 }
 
-function standings(issues) {
+function postedScore(issue, archive) {
+  if (typeof issue.body !== 'string' || typeof issue.title !== 'string') return null
+  const body = issue.body.replace(/\r/g, '').trim()
+  if (archive) {
+    const match = /^\[CyberLearn KZ\] 12\/12 · ([0-6])\/6$/.exec(issue.title)
+    return match && copy.postText.split('|').some(s => body === s + '\n\nCyberLearn-KZ-Ranking-v1')
+      ? Number(match[1]) : null
+  }
+  const lines = body.split('\n')
+  if (lines.length !== 4 || !copy.ctfConsent.split('|').includes(lines[0]) ||
+      lines[1] || lines[2] !== 'CyberLearn-KZ-CTF-v2') return null
+  const ids = lines[3].split(', ')
+  const valid = new Set(challenges.map(item => item.slug))
+  if (ids.length > valid.size || new Set(ids).size !== ids.length || ids.some(id => !valid.has(id))) return null
+  const points = scoreFor(new Set(ids))
+  return issue.title === '[CyberLearn CTF] ' + points + ' XP' ? points : null
+}
+
+function standings(issues, archive = false) {
   const people = new Map()
   for (const issue of issues) {
     if (issue.state !== 'open' || issue.pull_request || issue.user?.type !== 'User') continue
@@ -229,11 +175,8 @@ function standings(issues) {
     if (issue.labels?.some(entry => entry.name === 'invalid')) continue
     const login = issue.user.login
     if (typeof login !== 'string' || !/^[a-zA-Z0-9-]{1,39}$/.test(login)) continue
-    const match = /^\[CyberLearn KZ\] 12\/12 · ([0-6])\/6$/.exec(issue.title)
-    if (!match || typeof issue.body !== 'string') continue
-    const consent = issue.body.replace(/\r/g, '').trim()
-    if (!copy.postText.split('|').some(s => consent === s + '\n\nCyberLearn-KZ-Ranking-v1')) continue
-    const score = Number(match[1])
+    const score = postedScore(issue, archive)
+    if (score === null) continue
     const id = login.toLowerCase()
     if (!people.has(id) || score > people.get(id).score) {
       people.set(id, { login, score, issue: issue.number })
@@ -258,40 +201,59 @@ async function fetchRankings(signal) {
     items.push(...results)
     if (results.length < 100) break
   }
-  return { people: standings(items), partial: items.length >= 500 }
+  return { people: standings(items), archive: standings(items, true), partial: items.length >= 500 }
+}
+
+function rankFor(people, points) {
+  return 1 + people.filter(person => person.score > points).length
 }
 
 function renderTop(root) {
-  const locked = !!nextTask()
+  const points = scoreFor(solved)
   const draft = rankingDraft()
   root.innerHTML = `
-    <div class="panel exam">
-      <small>${done.size} / 12</small>
-      <h2>${t('final')}</h2>
-      <p>${t(locked ? 'toFinish' : 'doneIntro')}</p>
-      ${draft ? '<b>' + t('best') + ' · ' + best + ' / 6</b>' : ''}
-      <button class="primary" id="begin-quiz">${t(locked ? (done.size ? 'resume' : 'start') : draft ? 'again' : 'take')} →</button>
-      ${draft ? `<div class="publish"><b>${t('joinTop')}</b>
+    <div class="panel personal-score">
+      <small>${t('own')} · ${solved.size} / ${challenges.length}</small>
+      <h2>${points} / ${maxScore} XP</h2>
+      <b id="my-rank"></b>
+      <p>${t('rules')}</p><p>${t('localOnly')}</p>
+      <button class="primary" id="go-ctf">${t('tracks')} →</button>
+      ${draft ? `<details class="publish"><summary>${t('publish')}</summary>
         <p>${t('consent')}</p><a id="rank-draft" target="_blank" rel="noopener noreferrer">${t('post')}</a>
-        <p>${t('publishHelp')}</p></div>` : ''}
+        <p>${t('publishHelp')}</p></details>` : ''}
     </div>
     <div class="panel rankings">
       <div class="board-heading"><h2>${t('board')}</h2><button id="reload" class="text-action">↻ ${t('refresh')}</button></div>
-      <p>${t('rules')}</p>
+      <p>${t('boardNote')}</p>
       <div id="board" aria-live="polite"></div>
+      <details id="legacy" hidden><summary>${t('legacy')}</summary><ul></ul></details>
     </div>`
-  $('#begin-quiz').onclick = locked ? () => openTask(nextTask()) : startQuiz
+  $('#go-ctf').onclick = () => navigate(6)
   if (draft) $('#rank-draft').href = draft
   const board = $('#board')
   const refresh = $('#reload')
+  const myRank = $('#my-rank')
+  const legacy = $('#legacy')
+  const previous = $('#legacy ul')
   async function reload() {
     refresh.disabled = true
+    myRank.textContent = ''
+    legacy.hidden = true
     board.textContent = t('loading')
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), 12000)
     try {
-      const {people, partial} = await fetchRankings(controller.signal)
+      const {people, archive, partial} = await fetchRankings(controller.signal)
       if (!board.isConnected) return
+      // A private comparison never creates a public row or submits learner data.
+      if (points && people.length && !partial) myRank.textContent = t('estimate') + ' · #' + rankFor(people, points)
+      previous.replaceChildren()
+      legacy.hidden = !archive.length
+      for (const entry of archive) {
+        const row = document.createElement('li')
+        row.textContent = '@' + entry.login + ' · ' + entry.score + ' / 6'
+        previous.append(row)
+      }
       if (!people.length) {
         board.innerHTML = '<div class="empty">' + t('noScores') + '</div>'
       } else {
@@ -310,7 +272,7 @@ function renderTop(root) {
           anchor.rel = 'noopener noreferrer'
           anchor.textContent = '@' + entry.login
           name.append(anchor)
-          points.textContent = entry.score + ' / 6'
+          points.textContent = entry.score + ' XP'
           row.append(rank, name, points)
           rows.append(row)
         }
