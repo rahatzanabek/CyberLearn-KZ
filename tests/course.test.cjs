@@ -62,6 +62,23 @@ function boot(state, hash = '', blocked = false) {
   }
 }
 
+test('public URL, sitemap and initial course content agree with the app', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8')
+  const sitemap = fs.readFileSync(path.join(__dirname, '..', 'sitemap.xml'), 'utf8')
+  const { $, read } = boot({})
+  assert.equal(read('site'), site)
+  assert.ok(html.includes(`<link rel="canonical" href="${site}">`))
+  assert.ok(sitemap.includes(`<loc>${site}</loc>`))
+  assert.ok(html.includes(`<title>${read('document.title')}</title>`))
+  assert.ok(html.includes(`<h1>${$('#intro h1').textContent}</h1>`))
+  assert.ok(html.includes(`<p>${$('#intro p').textContent}</p>`))
+  assert.ok(html.includes(`<small id="outline">${$('#outline').textContent}</small>`))
+  for (const lang of [1, 2]) {
+    const page = boot({ lang })
+    assert.equal(page.read('document.title'), 'CyberLearn KZ — ' + page.$('#intro h1').textContent)
+  }
+})
+
 test('12 stable IDs, unique links and complete RU/KK/EN strings', () => {
   const { read } = boot({})
   const tasks = read('activities')

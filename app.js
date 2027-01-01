@@ -75,6 +75,7 @@ let tab = done.size ? (nextTask()?.tab ?? 2) : 3
 function render() {
   const next = nextTask()
   document.documentElement.lang = languages[lang]
+  document.title = 'CyberLearn KZ — ' + t('title')
   $('select').selectedIndex = lang
   $('#author').textContent = t('author')
   $('#outline').textContent = t('outline')
