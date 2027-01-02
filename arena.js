@@ -108,6 +108,7 @@ function openChallenge(task) {
     <p>${translate(task.rows[2])}</p>
     <pre class="${task.tool === 'digest' ? 'digest' : ''}"></pre>
     ${task.tool ? `<button id="inspect">${t(task.tool)}</button><pre id="evidence" hidden></pre>` : ''}
+    <details id="workbench"></details>
     <div id="exercise">
       <details><summary>${t('hint')}</summary><p>${translate(task.rows[3])}</p></details>
       <details class="steps" ${passed ? 'open' : ''}><summary>${t(passed ? 'how' : 'howBefore')}</summary>${walkthrough(task)}</details>
@@ -117,6 +118,7 @@ function openChallenge(task) {
       </form>
     </div><output id="result" aria-live="polite"></output>`
   $('pre').textContent = task.data
+  mountSandbox(task)
   if (task.tool) {
     const button = $('#inspect'), output = $('#evidence')
     button.onclick = async () => {
@@ -163,8 +165,8 @@ function openChallenge(task) {
   prepareDialog(task)
 }
 
-// The tools accept only the built-in samples. No keys or files from visitors.
-async function inspectSample(task) {
+// The trusted key and signatures come from the course. Edited text stays in memory.
+async function inspectSample(task, allowReference = true) {
   const lines = task.data.split('\n')
   if (task.tool === 'mask') {
     return lines.map(row => {
@@ -191,6 +193,7 @@ async function inspectSample(task) {
       return ok ? 'OK' : 'FAIL'
     })))
   } catch {
+    if (!allowReference) return t('noCrypto')
     // Some offline browsers disable SubtleCrypto for local files.
     return t('sampleResult') + '\n' + format(task.tool === 'digest' ? samples.digests : ['FAIL','OK','OK','OK'])
   }

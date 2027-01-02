@@ -6,6 +6,10 @@ Practise cybersecurity in English, Kazakh or Russian. Solve 18 CTF challenges or
 
 [Categories](https://rahatzanabek.github.io/CyberLearn-KZ/#tracks) · [All challenges](https://rahatzanabek.github.io/CyberLearn-KZ/#tasks) · [Crypto](https://rahatzanabek.github.io/CyberLearn-KZ/#crypto) · [Web](https://rahatzanabek.github.io/CyberLearn-KZ/#web) · [PWN](https://rahatzanabek.github.io/CyberLearn-KZ/#pwn) · [Stego](https://rahatzanabek.github.io/CyberLearn-KZ/#stego) · [Forensics](https://rahatzanabek.github.io/CyberLearn-KZ/#forensics) · [OSINT](https://rahatzanabek.github.io/CyberLearn-KZ/#osint)
 
+## Sandbox and progress transfer
+
+Open **Sandbox** inside any CTF challenge. Edit a working copy, change a parameter and select **Run**. For example, run the stack exercise with five steps to compare both registers. The editor never executes arbitrary code or uploads your samples. **Transfer progress** in the footer copies a list of completed activity IDs to move between versions. Keep this code private.
+
 ## Who uses this and why it matters
 
 CyberLearn KZ is designed for students taking their first cybersecurity class. A learner can compare similar portal addresses, read a fictional sign-in log and check which entry in a network table uses plain HTTP. Each task includes a hint and an explanation, so students can work through mistakes on their own. In a multilingual classroom, everyone can work on the same example in their preferred language. Teachers can distribute the folder for use without an internet connection. Learners can return to unfinished exercises in the same browser without creating an account or sharing personal data.

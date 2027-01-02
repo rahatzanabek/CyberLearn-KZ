@@ -46,6 +46,16 @@ def check_arena(page):
                 if level == 1:
                     assert page.locator("#evidence").evaluate("e=>e.scrollWidth <= e.clientWidth")
             assert page.locator("dialog").evaluate("e=>e.scrollWidth <= e.clientWidth")
+            page.click("#workbench summary")
+            page.click("#lab-run")
+            page.wait_for_selector("#lab-out:not([hidden])")
+            assert page.inner_text("#lab-out").strip()
+            assert page.locator("dialog").evaluate("e=>e.scrollWidth<=e.clientWidth")
+            data=page.input_value("#lab-data")
+            page.fill("#lab-data","<b>TEST</b>")
+            page.click("#lab-reset")
+            assert page.input_value("#lab-data")==data
+            page.click("#workbench summary")
             page.fill("#flag", "wrong")
             page.click("form button")
             assert page.inner_text("#result")
@@ -167,6 +177,10 @@ def check_course(browser, language, width):
     page.press("#comment-text", "Escape")
     page.click("#comment")
     assert page.input_value("#comment-text") == ""
+    page.click("#transfer")
+    assert page.input_value("article textarea").startswith("KZ1:")
+    assert "KZ{" not in page.input_value("article textarea")
+    page.click("#close")
     assert not errors, errors
     page.close()
 

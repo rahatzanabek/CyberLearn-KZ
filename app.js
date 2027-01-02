@@ -108,6 +108,8 @@ function render() {
   $('progress').max = arena ? challenges.length : activities.length
   $('progress').value = arena ? solved.size : done.size
   $('#storage').textContent = t(saved ? 'saved' : 'session')
+  $('#transfer').textContent = t('transferProgress')
+  $('#transfer').onclick = showTransfer
   $('#source').textContent = t('credits') + ' ↗'
   $('#comment').textContent = t('general')
   const finish = $('#finish')

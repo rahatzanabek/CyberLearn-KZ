@@ -5,7 +5,7 @@ const vm = require('node:vm')
 const fs = require('node:fs')
 const path = require('node:path')
 
-const script = new vm.Script(['content.js', 'videos.js', 'academy.js', 'features.js', 'challenges.js', 'arena.js', 'app.js'].map(file =>
+const script = new vm.Script(['content.js', 'videos.js', 'academy.js', 'features.js', 'challenges.js', 'arena.js', 'sandbox.js', 'transfer.js', 'app.js'].map(file =>
   fs.readFileSync(path.join(__dirname, '..', file), 'utf8')).join('\n;'))
 const key = 'cyberlearn-kz-v1'
 const site = 'https://rahatzanabek.github.io/CyberLearn-KZ/'
@@ -46,7 +46,7 @@ function boot(state, hash = '', blocked = false) {
     return elements.get(selector)
   }
   const context = vm.createContext({
-    crypto: require('node:crypto').webcrypto, TextEncoder, atob, AbortController, setTimeout, clearTimeout, URLSearchParams, localStorage: storage, location,
+    crypto: require('node:crypto').webcrypto, TextEncoder, atob, AbortController, setTimeout, clearTimeout, URL, URLSearchParams, localStorage: storage, location,
     history: {
       replaceState(_state, _title, hash) { location.hash = hash },
       pushState(_state, _title, hash) { location.hash = hash }
@@ -369,4 +369,24 @@ test('CTF leaderboard counts distinct valid IDs, handles ties and rejects invali
   assert.deepEqual(Array.from(result,x=>[x.login,x.score,x.rank]),[['a',600,1],['B',600,1],['C',300,3]])
   assert.equal(read('rankFor('+JSON.stringify(result)+',300)'),3)
   assert.equal(read('standings('+JSON.stringify(rows)+',true).length'),0)
+})
+
+test('sample editors in six subjects run locally, reject invalid steps and never award XP',async()=>{
+  const {read}=boot({})
+  const run=(i,arg)=>read('runSample(challenges['+i+'],challenges['+i+'].data,'+(arg===undefined?'labControls[challenges['+i+'].slug]?.[1]':JSON.stringify(arg))+')')
+  for(let i=0;i<18;i++) assert.ok((await run(i)).trim())
+  assert.match(await run(7,'5'),/A=4  B=15/)
+  assert.match(await run(6,'BE'),/04   0x912F/)
+  assert.match(await run(14,'-7'),/42 min/)
+  assert.match(await run(16,'B2'),/PLAZA/)
+  assert.equal(await run(13,'S7 report'),'E4  14:11  S7  EXPORT  report')
+  assert.equal(await run(3,'/news'),'/news  200  Title=SUN')
+  assert.match(await run(9,'1'),/^O R B I T$/)
+  assert.equal(await run(1,'OK PRESS ENCRYPT 08'),'K8  PRESS  ENCRYPT  08–28  OK')
+  await assert.rejects(run(7,'99'))
+  assert.equal(read('solved.size'),0)
+})
+test('manual transfer includes only progress markers',()=>{
+  assert.equal(boot({}).read('transferCode()'),'')
+  assert.equal(boot({solved:['web-path'],done:[1],watched:[2]}).read('transferCode()'),'KZ1:web-path,basic-1,video-2')
 })

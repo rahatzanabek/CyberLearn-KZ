@@ -581,3 +581,29 @@ article pre.digest, article #evidence { white-space: pre-wrap; overflow-wrap: an
   .flag-row { display: grid; }
   #exercise .flag-row button { width: 100%; }
 }
+
+/* Hands-on sample editor */
+#workbench {
+  background: linear-gradient(120deg,#272219,#191816 74%);
+  border: 1px solid #685431;
+  border-radius: 12px;
+  margin: 18px 0;
+  padding: 13px 15px;
+}
+#workbench summary { margin: 0; font-weight: 650; }
+#workbench summary::after { content: '{ }'; float: right; font: bold 16px monospace; }
+#workbench p { font-size: 14px; }
+#workbench label { color: var(--pale); font-size: 14px; }
+#workbench textarea, #workbench pre { font: 14px/1.6 Consolas, monospace; letter-spacing: 0; white-space: pre; overflow: auto; }
+#workbench textarea { margin: 6px 0 10px; padding: 10px; }
+.lab-setting { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 4px 0 14px; }
+#workbench .lab-setting input, #workbench select { flex: 1; min-width: 72px; width: auto; margin: 0; padding: 8px; }
+#workbench .actions { flex-wrap: nowrap; gap: 8px; margin-top: 8px; }
+#workbench button { margin: 0; padding: 10px 6px; text-align: center; font-size: 14px; }
+#workbench pre { margin-bottom: 0; max-height: 200px; white-space: pre-wrap; }
+dialog:has(#workbench[open]) { width: min(94%,700px); }
+@media(max-width:420px) {
+  #workbench { padding: 12px; }
+  #workbench button { font-size: 13px; }
+  #workbench .lab-setting input { max-width: 100%; }
+}
